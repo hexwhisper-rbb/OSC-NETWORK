@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>OCS NETWORK | Secure Login</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #080808;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, #33333355, transparent 70%);
+  top: -100px;
+  left: -100px;
+  pointer-events: none;
+}
+
+.container {
+  width: 100%;
+  max-width: 430px;
+  position: relative;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.logo {
+  width: 75px;
+  height: 75px;
+  border: 1px solid #777;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  margin: auto auto 18px;
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  box-shadow: 0 0 25px #ffffff12;
+}
+
+.brand h1 {
+  font-size: 25px;
+  letter-spacing: 5px;
+}
+
+.brand p {
+  color: #888;
+  font-size: 10px;
+  letter-spacing: 3px;
+  margin-top: 10px;
+}
+
+.card {
+  background: #111;
+  border: 1px solid #292929;
+  border-radius: 18px;
+  padding: 30px 25px;
+  box-shadow: 0 20px 60px #000;
+}
+
+.card h2 {
+  font-size: 21px;
+  margin-bottom: 8px;
+}
+
+.description {
+  color: #777;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 27px;
+}
+
+label {
+  display: block;
+  font-size: 11px;
+  color: #aaa;
+  margin-bottom: 9px;
+  letter-spacing: 1px;
+}
+
+.input-group {
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  background: #080808;
+  border: 1px solid #303030;
+  border-radius: 9px;
+  outline: none;
+  color: white;
+  font-size: 13px;
+}
+
+input:focus {
+  border-color: #aaa;
+}
+
+.login-btn {
+  width: 100%;
+  padding: 15px;
+  background: #fff;
+  color: #080808;
+  border: none;
+  border-radius: 9px;
+  font-weight: bold;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  margin-top: 5px;
+}
+
+.login-btn:active {
+  transform: scale(.98);
+}
+
+.security {
+  text-align: center;
+  color: #666;
+  font-size: 10px;
+  margin-top: 22px;
+  line-height: 1.8;
+}
+
+.founders {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 25px;
+  flex-wrap: wrap;
+}
+
+.founders span {
+  border: 1px solid #292929;
+  border-radius: 20px;
+  padding: 7px 11px;
+  font-size: 9px;
+  color: #aaa;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 35px;
+  font-size: 9px;
+  color: #555;
+  letter-spacing: 2px;
+}
+
+#notice {
+  display: none;
+  margin-top: 15px;
+  padding: 12px;
+  background: #1c1c1c;
+  border: 1px solid #444;
+  border-radius: 8px;
+  color: #ddd;
+  font-size: 11px;
+  line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="brand">
+    <div class="logo">OCS</div>
+    <h1>OCS NETWORK</h1>
+    <p>THREE FOUNDERS. ONE NETWORK.</p>
+  </div>
+
+  <div class="card">
+
+    <h2>Welcome back.</h2>
+
+    <p class="description">
+      A private digital workspace built for the
+      OCS founding team.
+    </p>
+
+    <form id="loginForm">
+
+      <div class="input-group">
+        <label for="email">EMAIL ADDRESS</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="Enter your email"
+          autocomplete="username"
+          required
+        >
+      </div>
+
+      <div class="input-group">
+        <label for="password">PASSWORD</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        >
+      </div>
+
+      <button class="login-btn" type="submit">
+        ACCESS NETWORK →
+      </button>
+
+    </form>
+
+    <div id="notice"></div>
+
+    <div class="security">
+      PRIVATE ACCESS ONLY<br>
+      MEMBERS MUST BE INVITED BY AN ADMINISTRATOR.
+    </div>
+
+  </div>
+
+  <div class="founders">
+    <span>ODIBENSTAR</span>
+    <span>CYBERCODECLOWN</span>
+    <span>SYNIKE</span>
+  </div>
+
+  <div class="footer">
+    OCS NETWORK © 2026<br><br>
+    CODE × CREATE × CONNECT
+  </div>
+
+</div>
+
+<script>
+document.getElementById("loginForm")
+.addEventListener("submit", function(event) {
+
+  event.preventDefault();
+
+  const notice = document.getElementById("notice");
+
+  notice.style.display = "block";
+
+  notice.textContent =
+    "Login interface ready. Secure Supabase authentication has not been connected yet.";
+
+});
+</script>
+
+</body>
+</html>
