@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OCS NETWORK | Live Preview</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:white;font-family:Arial;height:100vh;display:flex;flex-direction:column}
+header{height:60px;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px}
+.brand{font-weight:900;font-size:14px;letter-spacing:1px}
+.brand span{color:#888}
+.actions{display:flex;gap:7px}
+button{background:#222;color:white;border:1px solid #444;border-radius:5px;padding:10px 13px;font-size:11px;cursor:pointer}
+#page{flex:1;width:100%;border:0;background:white}
+#message{padding:15px;color:#aaa;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">OCS <span>LIVE PREVIEW</span></div>
+
+    <div class="actions">
+        <button onclick="location.reload()">↻ Refresh</button>
+        <button onclick="window.close()">Close</button>
+    </div>
+</header>
+
+<div id="message">Loading preview...</div>
+
+<iframe
+    id="page"
+    title="Website preview"
+    sandbox="allow-scripts"
+    style="display:none"
+></iframe>
+
+<script>
+const SUPABASE_URL="https://bbrunqaiqyerepdevnph.supabase.co";
+const SUPABASE_KEY="sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const params=new URLSearchParams(location.search);
+const projectId=params.get("project");
+const localMode=params.get("local")==="1";
+
+function showMessage(text){
+    document.getElementById("message").textContent=text;
+}
+
+function buildPage(files){
+    const find=name=>files.find(f=>f.name.toLowerCase()===name);
+
+    const htmlFile=find("index.html");
+    const cssFile=find("style.css");
+    const jsFile=find("script.js");
+
+    let html=htmlFile
+        ?htmlFile.content
+        :"<!DOCTYPE html><html><body><h1>Welcome to OCS NETWORK</h1></body></html>";
+
+    const css=cssFile?cssFile.content:"";
+    const js=jsFile?jsFile.content:"";
+
+    const style="<style>"+css+"</style>";
+    const script="<script>"+js.replace(/<\/script/gi,"<\\/script")+"</scr"+"ipt>";
+
+    if(html.includes("</head>")){
+        html=html.replace("</head>",style+"</head>");
+    }else{
+        html=style+html;
+    }
+
+    if(html.includes("</body>")){
+        html=html.replace("</body>",script+"</body>");
+    }else{
+        html+=script;
+    }
+
+    return html;
+}
+
+async function start(){
+    let files=[];
+
+    if(localMode){
+        const {data,error}=await db.auth.getSession();
+
+        if(error||!data.session){
+            showMessage("Please sign in first.");
+            return;
+        }
+
+        try{
+            files=JSON.parse(
+                localStorage.getItem("ocs_editor_"+data.session.user.id)||"[]"
+            );
+        }catch(e){
+            files=[];
+        }
+
+    }else if(projectId){
+        const {data:sessionData,error:authError}=await db.auth.getSession();
+
+        if(authError||!sessionData.session){
+            showMessage("Please sign in first.");
+            return;
+        }
+
+        const user=sessionData.session.user;
+
+        const {data:project,error:projectError}=await db
+            .from("projects")
+            .select("id,name")
+            .eq("id",projectId)
+            .eq("owner_id",user.id)
+            .single();
+
+        if(projectError||!project){
+            showMessage("Project unavailable or access denied.");
+            return;
+        }
+
+        document.title=project.name+" | OCS Preview";
+
+        const {data,error}=await db
+            .from("project_files")
+            .select("file_name,content")
+            .eq("project_id",projectId)
+            .eq("owner_id",user.id);
+
+        if(error){
+            showMessage("Could not load files: "+error.message);
+            return;
+        }
+
+        files=(data||[]).map(f=>({
+            name:f.file_name,
+            content:f.content||""
+        }));
+
+    }else{
+        showMessage("No project was selected.");
+        return;
+    }
+
+    if(!files.length){
+        showMessage("This project has no files yet.");
+        return;
+    }
+
+    const html=buildPage(files);
+
+    document.getElementById("message").style.display="none";
+
+    const frame=document.getElementById("page");
+    frame.style.display="block";
+    frame.srcdoc=html;
+}
+
+start();
+</script>
+
+</body>
+</html>
