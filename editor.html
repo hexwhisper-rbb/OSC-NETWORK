@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCS CODE EDITOR</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ext-language_tools.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:#eee;font-family:Arial,sans-serif;height:100vh;overflow:hidden}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{height:100vh;display:flex;flex-direction:column}
+.topbar{height:55px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:#111;border-bottom:1px solid #292929}
+.brand{font-size:17px;font-weight:900;letter-spacing:3px}
+.brand span{color:#777}
+.top-actions{display:flex;gap:7px}
+.btn{background:#202020;color:white;border:1px solid #333;border-radius:5px;padding:9px 12px;font-size:11px}
+.btn:hover{background:#333}
+.primary{background:white;color:black;border-color:white}
+.workspace{display:flex;flex:1;min-height:0}
+.sidebar{width:220px;background:#101010;border-right:1px solid #292929;display:flex;flex-direction:column}
+.side-head{padding:17px 13px;border-bottom:1px solid #292929;display:flex;justify-content:space-between;align-items:center}
+.side-head strong{font-size:11px;letter-spacing:2px}
+.file-actions{display:flex;gap:5px}
+.small-btn{background:#222;border:1px solid #333;color:white;padding:5px 8px;border-radius:4px}
+.project-name{padding:15px 13px;font-size:12px;color:#aaa}
+.file-list{padding:5px 8px;overflow:auto;flex:1}
+.file-item{display:flex;align-items:center;gap:8px;padding:11px 9px;border-radius:5px;font-size:12px;color:#aaa;cursor:pointer;overflow:hidden}
+.file-item.active,.file-item:hover{background:#252525;color:white}
+.file-item span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-footer{padding:13px;border-top:1px solid #292929}
+.side-footer a{color:#aaa;text-decoration:none;font-size:11px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.toolbar{height:45px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#141414;border-bottom:1px solid #292929;overflow-x:auto}
+.toolbar button{white-space:nowrap}
+.tabs{height:39px;display:flex;background:#0e0e0e;border-bottom:1px solid #292929;overflow-x:auto}
+.tab{padding:12px 15px;color:#888;font-size:11px;border-right:1px solid #292929;white-space:nowrap;cursor:pointer}
+.tab.active{background:#1d1d1d;color:white;border-top:2px solid white}
+.editor-area{flex:1;min-height:0;position:relative}
+#editor{position:absolute;inset:0;font-size:14px}
+.preview{height:38%;min-height:130px;background:white;display:none;flex-direction:column}
+.preview-head{height:35px;background:#151515;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:11px}
+#previewFrame{width:100%;flex:1;border:0;background:white}
+.bottom{height:25px;background:#171717;color:#aaa;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:10px}
+.modal-bg{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal{width:100%;max-width:350px;background:#151515;border:1px solid #444;border-radius:9px;padding:20px}
+.modal h3{font-size:15px;margin-bottom:15px}
+.modal input{width:100%;padding:12px;background:#080808;color:white;border:1px solid #444;border-radius:5px;margin-bottom:15px}
+.modal-buttons{display:flex;gap:8px}
+.modal-buttons button{flex:1}
+#mobileMenu{display:none}
+@media(max-width:650px){
+ .sidebar{position:absolute;top:55px;bottom:25px;left:0;z-index:5;transform:translateX(-100%);transition:.2s}
+ .sidebar.open{transform:translateX(0)}
+ #mobileMenu{display:block}
+ .brand{font-size:14px}
+ .topbar{padding:0 9px}
+ .btn{padding:8px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="topbar">
+ <div class="brand">OCS<span>.</span> CODE</div>
+ <div class="top-actions">
+  <button class="btn" id="mobileMenu">☰</button>
+  <button class="btn" id="saveBtn">SAVE</button>
+  <button class="btn primary" id="runBtn">▶ RUN</button>
+ </div>
+</header>
+
+<div class="workspace">
+
+<aside class="sidebar" id="sidebar">
+ <div class="side-head">
+  <strong>EXPLORER</strong>
+  <div class="file-actions">
+   <button class="small-btn" id="newFile">+</button>
+   <button class="small-btn" id="newFolder">▣</button>
+  </div>
+ </div>
+
+ <div class="project-name">▾ OCS PROJECT</div>
+ <div class="file-list" id="fileList"></div>
+
+ <div class="side-footer">
+  <a href="dashboard.html">← BACK TO DASHBOARD</a>
+ </div>
+</aside>
+
+<main class="main">
+
+ <div class="toolbar">
+  <button class="btn" id="previewBtn">LIVE PREVIEW</button>
+  <button class="btn" id="renameBtn">RENAME</button>
+  <button class="btn" id="deleteBtn">DELETE</button>
+  <button class="btn" id="downloadBtn">DOWNLOAD</button>
+ </div>
+
+ <div class="tabs" id="tabs"></div>
+
+ <div class="editor-area">
+  <div id="editor"></div>
+ </div>
+
+ <section class="preview" id="preview">
+  <div class="preview-head">
+   <span>LIVE PREVIEW</span>
+   <button class="small-btn" id="closePreview">CLOSE</button>
+  </div>
+  <iframe id="previewFrame" title="Code preview" sandbox="allow-scripts"></iframe>
+ </section>
+
+</main>
+</div>
+
+<footer class="bottom">
+ <span id="languageStatus">HTML</span>
+ <span id="saveStatus">READY</span>
+</footer>
+</div>
+
+<div class="modal-bg" id="modalBg">
+ <div class="modal">
+  <h3 id="modalTitle">NEW FILE</h3>
+  <input id="modalInput" placeholder="example.html">
+  <div class="modal-buttons">
+   <button class="btn" id="cancelModal">CANCEL</button>
+   <button class="btn primary" id="confirmModal">CREATE</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://bbrunqaiqyerepdevnph.supabase.co";
+const SUPABASE_KEY = "sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
+
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL, SUPABASE_KEY
+);
+
+const editor = ace.edit("editor");
+editor.setTheme("ace/theme/tomorrow_night");
+editor.setOptions({
+ fontSize:"14px",
+ showPrintMargin:false,
+ enableBasicAutocompletion:true,
+ enableLiveAutocompletion:true,
+ enableSnippets:true
+});
+
+const starterFiles = {
+ "index.html":{
+  language:"html",
+  code:"<!DOCTYPE html>\n<html>\n<head>\n<title>My OCS Project</title>\n</head>\n<body>\n<h1>Hello OCS NETWORK!</h1>\n<p>My first project.</p>\n</body>\n</html>"
+ },
+ "style.css":{
+  language:"css",
+  code:"body {\n background: #111;\n color: white;\n font-family: Arial;\n text-align: center;\n padding: 40px;\n}"
+ },
+ "script.js":{
+  language:"javascript",
+  code:"console.log('Hello OCS NETWORK!');"
+ },
+ "main.py":{
+  language:"python",
+  code:"print('Hello OCS NETWORK!')"
+ }
+};
+
+let files = {};
+let activeFile = "index.html";
+let modalAction = "create";
+let originalName = "";
+
+const fileList = document.getElementById("fileList");
+const tabs = document.getElementById("tabs");
+const saveStatus = document.getElementById("saveStatus");
+
+function storageKey(userId){
+ return "ocs_editor_" + userId;
+}
+
+let currentUser = null;
+
+async function initialize(){
+ try{
+  const {data,error} = await supabaseClient.auth.getSession();
+  if(error) throw error;
+
+  if(!data.session){
+   location.href = "index.html";
+   return;
+  }
+
+  currentUser = data.session.user;
+
+  const saved = localStorage.getItem(storageKey(currentUser.id));
+
+  if(saved){
+   files = JSON.parse(saved);
+  }else{
+   files = JSON.parse(JSON.stringify(starterFiles));
+  }
+
+  if(!files[activeFile]){
+   activeFile = Object.keys(files)[0];
+  }
+
+  if(!activeFile) throw new Error("No project files found.");
+
+  renderFiles();
+  openFile(activeFile);
+
+ }catch(error){
+  document.getElementById("saveStatus").textContent =
+   "ERROR: " + error.message;
+ }
+}
+
+function getMode(name){
+ const ext = name.split(".").pop().toLowerCase();
+ const modes = {
+  html:"html",
+  css:"css",
+  js:"javascript",
+  py:"python",
+  json:"json",
+  txt:"text"
+ };
+ return modes[ext] || "text";
+}
+
+function renderFiles(){
+ fileList.innerHTML = "";
+ tabs.innerHTML = "";
+
+ Object.keys(files).forEach(name=>{
+  const item = document.createElement("div");
+  item.className = "file-item" + (name===activeFile?" active":"");
+
+  const icon = document.createElement("span");
+  icon.textContent = "▤";
+
+  const label = document.createElement("span");
+  label.textContent = name;
+
+  item.append(icon,label);
+  item.onclick = ()=>openFile(name);
+  fileList.appendChild(item);
+
+  const tab = document.createElement("div");
+  tab.className = "tab" + (name===activeFile?" active":"");
+  tab.textContent = name;
+  tab.onclick = ()=>openFile(name);
+  tabs.appendChild(tab);
+ });
+}
+
+function openFile(name){
+ if(!files[name]) return;
+
+ activeFile = name;
+ editor.setValue(files[name].code,-1);
+ editor.session.setMode("ace/mode/"+getMode(name));
+
+ document.getElementById("languageStatus").textContent =
+  getMode(name).toUpperCase();
+
+ saveStatus.textContent = "EDITING: "+name;
+ renderFiles();
+}
+
+function saveCurrent(){
+ if(!currentUser) return;
+
+ files[activeFile].code = editor.getValue();
+
+ try{
+  localStorage.setItem(storageKey(currentUser.id),JSON.stringify(files));
+  saveStatus.textContent = "SAVED LOCALLY";
+ }catch(error){
+  saveStatus.textContent = "STORAGE ERROR";
+ }
+}
+
+editor.session.on("change",()=>{
+ if(files[activeFile]){
+  files[activeFile].code = editor.getValue();
+  saveStatus.textContent = "UNSAVED CHANGES";
+ }
+});
+
+function openModal(title,action,value=""){
+ modalAction = action;
+ originalName = value;
+ document.getElementById("modalTitle").textContent = title;
+ document.getElementById("modalInput").value = value;
+ document.getElementById("modalBg").style.display = "flex";
+ document.getElementById("modalInput").focus();
+}
+
+function closeModal(){
+ document.getElementById("modalBg").style.display = "none";
+}
+
+document.getElementById("newFile").onclick = ()=>{
+ openModal("CREATE NEW FILE","create");
+};
+
+document.getElementById("newFolder").onclick = ()=>{
+ openModal("CREATE PROJECT FILE GROUP","folder");
+};
+
+document.getElementById("renameBtn").onclick = ()=>{
+ openModal("RENAME FILE","rename",activeFile);
+};
+
+document.getElementById("deleteBtn").onclick = ()=>{
+ if(Object.keys(files).length <= 1){
+  alert("Keep at least one file in your project.");
+  return;
+ }
+
+ if(!confirm("Delete "+activeFile+"?")) return;
+
+ delete files[activeFile];
+ activeFile = Object.keys(files)[0];
+ saveCurrent();
+ renderFiles();
+ openFile(activeFile);
+};
+
+document.getElementById("confirmModal").onclick = ()=>{
+ const value = document.getElementById("modalInput").value.trim();
+
+ if(!value){
+  alert("Enter a name first.");
+  return;
+ }
+
+ if(value.includes("/") || value.includes("\\") || value === "." || value === ".."){
+  alert("Use a simple file name without folders.");
+  return;
+ }
+
+ if(modalAction==="create"){
+  if(files[value]){
+   alert("That file already exists.");
+   return;
+  }
+
+  files[value] = {
+   language:getMode(value),
+   code:""
+  };
+
+  saveCurrent();
+  renderFiles();
+  openFile(value);
+ }
+
+ if(modalAction==="rename"){
+  if(files[value]){
+   alert("A file with that name already exists.");
+   return;
+  }
+
+  files[value] = files[originalName];
+  delete files[originalName];
+  activeFile = value;
+  saveCurrent();
+  renderFiles();
+  openFile(value);
+ }
+
+ if(modalAction==="folder"){
+  alert("Folders will be enabled in a later editor update. You can create separate files for now.");
+ }
+
+ closeModal();
+};
+
+document.getElementById("cancelModal").onclick = closeModal;
+
+document.getElementById("saveBtn").onclick = saveCurrent;
+
+function buildHTML(){
+ let html = files["index.html"] ? files["index.html"].code : "<h1>OCS Preview</h1>";
+
+ const css = files["style.css"] ? files["style.css"].code : "";
+ const js = files["script.js"] ? files["script.js"].code : "";
+
+ if(css){
+  html = html.replace("</head>","<style>"+css+"</style></head>");
+ }
+
+ if(js){
+  html = html.replace("</body>","<script>"+js+"<\/script></body>");
+ }
+
+ return html;
+}
+
+document.getElementById("runBtn").onclick = ()=>{
+ document.getElementById("preview").style.display = "flex";
+ document.getElementById("previewFrame").srcdoc = buildHTML();
+};
+
+document.getElementById("previewBtn").onclick = ()=>{
+ document.getElementById("preview").style.display = "flex";
+ document.getElementById("previewFrame").srcdoc = buildHTML();
+};
+
+document.getElementById("closePreview").onclick = ()=>{
+ document.getElementById("preview").style.display = "none";
+};
+
+document.getElementById("downloadBtn").onclick = ()=>{
+ const blob = new Blob(
+  [editor.getValue()],
+  {type:"text/plain"}
+ );
+
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement("a");
+
+ link.href = url;
+ link.download = activeFile;
+ link.click();
+
+ URL.revokeObjectURL(url);
+};
+
+document.getElementById("mobileMenu").onclick = ()=>{
+ document.getElementById("sidebar").classList.toggle("open");
+};
+
+initialize();
+</script>
+</body>
+</html>
