@@ -4,140 +4,323 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080808">
-<title>OCS NETWORK | Secure Login</title>
+<title>OCS NETWORK | Login</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{min-height:100vh;background:#080808;color:white;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;padding:20px}
-.container{width:100%;max-width:430px}
-.brand{text-align:center;margin-bottom:35px}
-.logo{width:75px;height:75px;border:1px solid #777;border-radius:20px;display:grid;place-items:center;margin:0 auto 18px;font-size:23px;font-weight:900;letter-spacing:-2px}
-.brand h1{font-size:25px;letter-spacing:5px}
-.brand p{color:#888;font-size:10px;letter-spacing:3px;margin-top:10px}
-.card{background:#111;border:1px solid #292929;border-radius:18px;padding:30px 25px}
-.card h2{font-size:21px;margin-bottom:8px}
-.description{color:#777;font-size:12px;line-height:1.6;margin-bottom:27px}
-label{display:block;font-size:11px;color:#aaa;margin-bottom:9px;letter-spacing:1px}
-.input-group{margin-bottom:20px}
-input{width:100%;padding:15px;background:#080808;border:1px solid #303030;border-radius:9px;outline:none;color:white;font-size:13px}
-input:focus{border-color:#aaa}
-.login-btn{width:100%;padding:15px;background:white;color:#080808;border:0;border-radius:9px;font-weight:bold;font-size:12px;letter-spacing:1px;cursor:pointer}
-.login-btn:disabled{opacity:.5;cursor:wait}
-.security{text-align:center;color:#666;font-size:10px;margin-top:22px;line-height:1.8}
-.founders{display:flex;justify-content:center;gap:8px;margin-top:25px;flex-wrap:wrap}
-.founders span{border:1px solid #292929;border-radius:20px;padding:7px 11px;font-size:9px;color:#aaa}
-.footer{text-align:center;margin-top:35px;font-size:9px;color:#555;letter-spacing:2px}
-#notice{display:none;margin-top:15px;padding:12px;background:#1c1c1c;border:1px solid #444;border-radius:8px;color:#ddd;font-size:11px;line-height:1.6}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 410px;
+  background: #111;
+  border: 1px solid #292929;
+  border-radius: 12px;
+  padding: 35px 25px;
+}
+
+.logo {
+  text-align: center;
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: 5px;
+}
+
+.logo span {
+  color: #777;
+}
+
+.motto {
+  text-align: center;
+  color: #888;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 9px;
+  margin-bottom: 35px;
+}
+
+h2 {
+  text-align: center;
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.description {
+  text-align: center;
+  color: #888;
+  font-size: 12px;
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  font-size: 11px;
+  color: #aaa;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  background: #080808;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 14px;
+  color: white;
+  outline: none;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+
+input:focus {
+  border-color: white;
+}
+
+.forgot {
+  display: block;
+  text-align: right;
+  color: #aaa;
+  font-size: 11px;
+  text-decoration: none;
+  margin-top: -7px;
+  margin-bottom: 20px;
+}
+
+.forgot:hover {
+  color: white;
+}
+
+button {
+  width: 100%;
+  background: white;
+  color: black;
+  border: none;
+  border-radius: 6px;
+  padding: 14px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+#message {
+  display: none;
+  margin-top: 18px;
+  padding: 12px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.founders {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 28px;
+}
+
+.founders span {
+  background: #202020;
+  border: 1px solid #333;
+  padding: 8px 10px;
+  border-radius: 5px;
+  color: #aaa;
+  font-size: 9px;
+}
+
+.footer {
+  text-align: center;
+  color: #555;
+  font-size: 9px;
+  margin-top: 30px;
+  letter-spacing: 1px;
+}
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
-  <div class="brand">
-    <div class="logo">OCS</div>
-    <h1>OCS NETWORK</h1>
-    <p>THREE FOUNDERS. ONE NETWORK.</p>
+  <div class="logo">OCS<span>.</span></div>
+
+  <div class="motto">
+    THREE FOUNDERS. ONE NETWORK.
   </div>
 
-  <div class="card">
-    <h2>Welcome back.</h2>
-    <p class="description">
-      A private digital workspace built for the OCS founding team.
-    </p>
+  <h2>NETWORK ACCESS</h2>
 
-    <form id="loginForm">
-      <div class="input-group">
-        <label for="email">EMAIL ADDRESS</label>
-        <input type="email" id="email" placeholder="Enter your email"
-          autocomplete="username" required>
-      </div>
+  <p class="description">
+    Sign in to access your OCS workspace.
+  </p>
 
-      <div class="input-group">
-        <label for="password">PASSWORD</label>
-        <input type="password" id="password" placeholder="Enter your password"
-          autocomplete="current-password" required>
-      </div>
+  <form id="loginForm">
 
-      <button class="login-btn" id="loginButton" type="submit">
-        ACCESS NETWORK →
-      </button>
-    </form>
+    <label for="email">EMAIL ADDRESS</label>
+    <input
+      type="email"
+      id="email"
+      placeholder="Enter your email"
+      autocomplete="email"
+      required
+    >
 
-    <div id="notice" role="status"></div>
+    <label for="password">PASSWORD</label>
+    <input
+      type="password"
+      id="password"
+      placeholder="Enter your password"
+      autocomplete="current-password"
+      required
+    >
 
-    <div class="security">
-      PRIVATE ACCESS ONLY<br>
-      MEMBERS MUST BE INVITED BY AN ADMINISTRATOR.
-    </div>
-  </div>
+    <a href="#" class="forgot" id="forgotPassword">
+      FORGOT PASSWORD?
+    </a>
+
+    <button type="submit" id="loginButton">
+      ACCESS NETWORK
+    </button>
+
+  </form>
+
+  <div id="message" role="status"></div>
 
   <div class="founders">
     <span>ODIBENSTAR</span>
     <span>CYBERCODECLOWN</span>
-    <span>SYNIKE</span>
+    <span>Synike</span>
   </div>
 
   <div class="footer">
     OCS NETWORK © 2026<br><br>
     CODE × CREATE × CONNECT
   </div>
+
 </div>
 
-<script type="module">
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
+<script>
 const SUPABASE_URL =
-'https://bbrunqaiqyerepdevnph.supabase.co';
+  "https://bbrunqaiqyerepdevnph.supabase.co";
 
 const SUPABASE_KEY =
-'sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm';
+  "sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
 
-const supabase = createClient(
+const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-const form = document.getElementById('loginForm');
-const notice = document.getElementById('notice');
-const button = document.getElementById('loginButton');
+const form = document.getElementById("loginForm");
+const loginButton = document.getElementById("loginButton");
+const message = document.getElementById("message");
 
-function showMessage(message) {
-  notice.style.display = 'block';
-  notice.textContent = message;
+function showMessage(text, success = false) {
+  message.style.display = "block";
+  message.style.color = success ? "#b8e8b8" : "#ffaaaa";
+  message.textContent = text;
 }
 
-form.addEventListener('submit', async function(event) {
+form.addEventListener("submit", async function(event) {
   event.preventDefault();
 
-  button.disabled = true;
-  button.textContent = 'AUTHENTICATING...';
-  notice.style.display = 'none';
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
+  loginButton.disabled = true;
+  loginButton.textContent = "CHECKING ACCESS...";
+
+  message.style.display = "none";
 
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    showMessage("Login successful. Opening OCS NETWORK...", true);
+
+    window.location.href = new URL(
+      "dashboard.html",
+      window.location.href
+    ).href;
+
+  } catch (error) {
+    showMessage("LOGIN FAILED: " + error.message);
+
+    loginButton.disabled = false;
+    loginButton.textContent = "ACCESS NETWORK";
+  }
+});
+
+document.getElementById("forgotPassword")
+.addEventListener("click", async function(event) {
+  event.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    showMessage("Enter your account email address first.");
+    document.getElementById("email").focus();
+    return;
+  }
+
+  const forgotButton = document.getElementById("forgotPassword");
+
+  forgotButton.textContent = "SENDING RESET LINK...";
+
+  try {
+    const resetPage = new URL(
+      "reset-password.html",
+      window.location.href
+    ).href;
+
+    const { error } =
+      await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: resetPage
+      });
 
     if (error) throw error;
 
     showMessage(
-      'ACCESS GRANTED. Authentication successful. Your dashboard is the next stage of development.'
+      "If an account exists for this email, a password reset link has been sent. Check your inbox.",
+      true
     );
 
   } catch (error) {
-    showMessage('LOGIN FAILED: ' + error.message);
+    showMessage("RESET FAILED: " + error.message);
+
   } finally {
-    button.disabled = false;
-    button.textContent = 'ACCESS NETWORK →';
+    forgotButton.textContent = "FORGOT PASSWORD?";
   }
 });
 </script>
+
 </body>
 </html>
