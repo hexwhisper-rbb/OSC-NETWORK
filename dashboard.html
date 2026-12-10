@@ -1,0 +1,572 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCS NETWORK | Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg: #080808;
+  --panel: #111111;
+  --panel2: #171717;
+  --border: #292929;
+  --white: #ffffff;
+  --muted: #999999;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+button, a {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 245px;
+  background: #0d0d0d;
+  border-right: 1px solid var(--border);
+  padding: 25px 16px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  padding: 5px 10px;
+}
+
+.logo span {
+  color: #777;
+}
+
+.motto {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  padding: 5px 10px 30px;
+}
+
+.nav-title {
+  color: #666;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin: 20px 10px 10px;
+}
+
+.nav a {
+  display: block;
+  padding: 13px 12px;
+  border-radius: 7px;
+  color: #aaa;
+  font-size: 13px;
+  margin: 4px 0;
+  transition: .2s;
+}
+
+.nav a:hover,
+.nav a.active {
+  background: #222;
+  color: white;
+}
+
+.nav a.active {
+  border-left: 3px solid white;
+}
+
+.sidebar-footer {
+  margin-top: 35px;
+  border-top: 1px solid var(--border);
+  padding: 20px 10px;
+}
+
+.sidebar-footer small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.main {
+  margin-left: 245px;
+  width: calc(100% - 245px);
+  padding: 30px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 35px;
+}
+
+.menu-btn {
+  display: none;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  color: white;
+  padding: 10px 13px;
+  border-radius: 7px;
+}
+
+.status {
+  color: #aaa;
+  font-size: 12px;
+}
+
+.status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: white;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.profile-mini {
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.welcome {
+  background: linear-gradient(120deg, #191919, #0d0d0d);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 35px;
+  margin-bottom: 25px;
+}
+
+.welcome small {
+  color: #aaa;
+  letter-spacing: 2px;
+  font-size: 10px;
+}
+
+.welcome h1 {
+  font-size: clamp(25px, 5vw, 40px);
+  margin: 15px 0 10px;
+}
+
+.welcome p {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.founders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.founders span {
+  background: #222;
+  border: 1px solid #333;
+  padding: 9px 12px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.section-heading {
+  font-size: 17px;
+  margin: 30px 0 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px;
+  min-height: 145px;
+  transition: .2s;
+}
+
+.card:hover {
+  border-color: #777;
+  transform: translateY(-2px);
+}
+
+.card-icon {
+  font-size: 22px;
+  margin-bottom: 18px;
+}
+
+.card h3 {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.card p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.card .arrow {
+  display: block;
+  color: #aaa;
+  margin-top: 14px;
+  font-size: 11px;
+}
+
+.editor-card {
+  background: #171717;
+  border-color: #555;
+}
+
+.info-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px;
+  margin-top: 25px;
+}
+
+.info-panel h3 {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.info-panel p {
+  font-size: 12px;
+  color: #aaa;
+  line-height: 1.8;
+}
+
+.logout {
+  width: 100%;
+  margin-top: 15px;
+  background: transparent;
+  color: #aaa;
+  border: 1px solid var(--border);
+  padding: 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.logout:hover {
+  color: white;
+  border-color: white;
+}
+
+.footer {
+  text-align: center;
+  color: #666;
+  font-size: 10px;
+  padding: 35px 0 10px;
+  letter-spacing: 1px;
+}
+
+.loading {
+  text-align: center;
+  padding: 100px 20px;
+  color: #aaa;
+}
+
+#dashboardContent {
+  display: none;
+}
+
+@media(max-width: 950px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media(max-width: 650px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: .25s;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .main {
+    margin-left: 0;
+    width: 100%;
+    padding: 18px;
+  }
+
+  .menu-btn {
+    display: block;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  .welcome {
+    padding: 25px 20px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading" class="loading">
+  <h2>OCS NETWORK</h2>
+  <p style="margin-top:12px;">Checking network access...</p>
+</div>
+
+<div id="dashboardContent">
+
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+
+  <div class="logo">OCS<span>.</span></div>
+  <div class="motto">THREE FOUNDERS. ONE NETWORK.</div>
+
+  <div class="nav">
+    <div class="nav-title">WORKSPACE</div>
+
+    <a href="dashboard.html" class="active">▦ Dashboard</a>
+    <a href="messages.html">✉ Messages</a>
+    <a href="members.html">♙ Members</a>
+    <a href="founders.html">♛ Founders</a>
+
+    <div class="nav-title">DEVELOPMENT</div>
+
+    <a href="editor.html">⌘ OCS Code Editor</a>
+    <a href="projects.html">▣ Projects</a>
+    <a href="vault.html">▤ OCS Vault</a>
+
+    <div class="nav-title">NETWORK</div>
+
+    <a href="notifications.html">♧ Notifications</a>
+    <a href="admin.html" id="adminLink" style="display:none;">⚙ Admin Control</a>
+  </div>
+
+  <div class="sidebar-footer">
+    <small>LOGGED IN AS</small>
+    <p id="sidebarName" style="font-size:13px;margin-top:8px;">Member</p>
+    <button class="logout" id="logoutBtn">LOG OUT ↗</button>
+  </div>
+
+</aside>
+
+<main class="main">
+
+  <div class="topbar">
+    <button class="menu-btn" id="menuBtn">☰ Menu</button>
+    <div class="status">NETWORK ONLINE</div>
+    <div class="profile-mini" id="topProfile">OCS MEMBER</div>
+  </div>
+
+  <section class="welcome">
+    <small>OCS NETWORK / MEMBER WORKSPACE</small>
+    <h1>Welcome, <span id="welcomeName">Member</span>.</h1>
+    <p>
+      Your workspace is ready. Build projects, write code,
+      collaborate and grow with the OCS developer network.
+    </p>
+
+    <div class="founders">
+      <span>ODIBENSTAR</span>
+      <span>CYBERCODECLOWN</span>
+      <span>Synike</span>
+    </div>
+  </section>
+
+  <h2 class="section-heading">Your Workspace</h2>
+
+  <div class="grid">
+
+    <a href="editor.html" class="card editor-card">
+      <div class="card-icon">⌘</div>
+      <h3>OCS Code Editor</h3>
+      <p>Write HTML, CSS, JavaScript and Python code.</p>
+      <span class="arrow">OPEN EDITOR →</span>
+    </a>
+
+    <a href="projects.html" class="card">
+      <div class="card-icon">▣</div>
+      <h3>My Projects</h3>
+      <p>Create and manage your development projects.</p>
+      <span class="arrow">VIEW PROJECTS →</span>
+    </a>
+
+    <a href="vault.html" class="card">
+      <div class="card-icon">▤</div>
+      <h3>OCS Vault</h3>
+      <p>Your private space for saved files and resources.</p>
+      <span class="arrow">OPEN VAULT →</span>
+    </a>
+
+    <a href="messages.html" class="card">
+      <div class="card-icon">✉</div>
+      <h3>Messages</h3>
+      <p>Communicate with other approved OCS members.</p>
+      <span class="arrow">OPEN MESSAGES →</span>
+    </a>
+
+    <a href="members.html" class="card">
+      <div class="card-icon">♙</div>
+      <h3>Members</h3>
+      <p>Discover developers inside the network.</p>
+      <span class="arrow">VIEW MEMBERS →</span>
+    </a>
+
+    <a href="notifications.html" class="card">
+      <div class="card-icon">♧</div>
+      <h3>Notifications</h3>
+      <p>Keep up with network updates and activity.</p>
+      <span class="arrow">VIEW UPDATES →</span>
+    </a>
+
+  </div>
+
+  <div class="info-panel">
+    <h3>YOUR NETWORK IDENTITY</h3>
+    <p>Name: <span id="displayName">Loading...</span></p>
+    <p>Username: <span id="username">Loading...</span></p>
+    <p>Role: <span id="userRole">Loading...</span></p>
+    <p>Access: Approved member account</p>
+  </div>
+
+  <div class="footer">
+    OCS NETWORK © 2026<br><br>
+    THREE FOUNDERS. ONE NETWORK.
+  </div>
+
+</main>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://bbrunqaiqyerepdevnph.supabase.co";
+
+// Paste the same Supabase publishable key used in index.html.
+const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+const supabaseClient = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function startDashboard() {
+  const loading = document.getElementById("loading");
+  const content = document.getElementById("dashboardContent");
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const session = sessionData.session;
+
+    if (!session) {
+      window.location.replace("index.html");
+      return;
+    }
+
+    const user = session.user;
+
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select("username, display_name, role")
+        .eq("id", user.id)
+        .single();
+
+    if (profileError) throw profileError;
+
+    const name = profile.display_name || "OCS Member";
+    const username = profile.username || "member";
+    const role = profile.role || "member";
+
+    document.getElementById("welcomeName").textContent = name;
+    document.getElementById("sidebarName").textContent = name;
+    document.getElementById("topProfile").textContent = name;
+    document.getElementById("displayName").textContent = name;
+    document.getElementById("username").textContent = username;
+    document.getElementById("userRole").textContent = role.replaceAll("_", " ");
+
+    const adminRoles = [
+      "super_admin",
+      "founder",
+      "administrator"
+    ];
+
+    if (adminRoles.includes(role)) {
+      document.getElementById("adminLink").style.display = "block";
+    }
+
+    loading.style.display = "none";
+    content.style.display = "block";
+
+  } catch (error) {
+    console.error("Dashboard error:", error);
+    loading.innerHTML =
+      "<h2>ACCESS CHECK FAILED</h2>" +
+      "<p style='margin-top:12px;'>Could not load your OCS profile. " +
+      "Check your Supabase key and profile permissions, then try again.</p>" +
+      "<p style='margin-top:15px;'><a href='index.html'>Return to login</a></p>";
+  }
+}
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Logout failed. Please try again.");
+    return;
+  }
+
+  window.location.replace("index.html");
+});
+
+document.getElementById("menuBtn").addEventListener("click", () => {
+  document.getElementById("sidebar").classList.toggle("open");
+});
+
+startDashboard();
+</script>
+
+</body>
+  </html>
+  
