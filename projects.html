@@ -1,0 +1,908 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCS NETWORK | Project Manager</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --bg:#080808;
+    --panel:#111;
+    --panel2:#171717;
+    --border:#292929;
+    --white:#f5f5f5;
+    --muted:#888;
+    --accent:#fff;
+    --danger:#ff5555;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body {
+    background:var(--bg);
+    color:var(--white);
+    font-family:Arial,sans-serif;
+    min-height:100vh;
+}
+
+button,input,select,textarea {
+    font:inherit;
+}
+
+button {
+    cursor:pointer;
+}
+
+header {
+    height:70px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px;
+    background:#0c0c0c;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.brand {
+    font-size:19px;
+    font-weight:900;
+    letter-spacing:2px;
+}
+
+.brand span {
+    color:#888;
+}
+
+.header-right {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.status {
+    color:#aaa;
+    font-size:11px;
+}
+
+main {
+    max-width:1200px;
+    margin:auto;
+    padding:30px 20px;
+}
+
+.welcome {
+    margin-bottom:25px;
+}
+
+.welcome h1 {
+    font-size:27px;
+    margin-bottom:8px;
+}
+
+.welcome p {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:13px;
+    margin-bottom:25px;
+}
+
+.stat {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:19px;
+}
+
+.stat small {
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+.stat h2 {
+    font-size:27px;
+    margin-top:10px;
+}
+
+.toolbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+}
+
+.toolbar h2 {
+    font-size:18px;
+}
+
+.primary {
+    background:#fff;
+    color:#000;
+    border:0;
+    border-radius:7px;
+    padding:12px 17px;
+    font-weight:bold;
+}
+
+.primary:hover {
+    background:#ddd;
+}
+
+.secondary {
+    background:#202020;
+    color:white;
+    border:1px solid #333;
+    border-radius:7px;
+    padding:10px 13px;
+}
+
+.danger {
+    background:#291313;
+    color:#ff7777;
+    border:1px solid #572222;
+    border-radius:7px;
+    padding:9px 12px;
+}
+
+.filters {
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+input,select,textarea {
+    width:100%;
+    background:#141414;
+    border:1px solid var(--border);
+    color:white;
+    border-radius:7px;
+    padding:12px;
+    outline:none;
+}
+
+input:focus,select:focus,textarea:focus {
+    border-color:#888;
+}
+
+.project-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(245px,1fr));
+    gap:15px;
+}
+
+.project {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px;
+    min-width:0;
+}
+
+.project:hover {
+    border-color:#666;
+}
+
+.project-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:17px;
+}
+
+.file-icon {
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    background:#222;
+    border-radius:10px;
+    font-size:21px;
+}
+
+.language {
+    color:#aaa;
+    font-size:10px;
+    border:1px solid #333;
+    padding:5px 8px;
+    border-radius:20px;
+    text-transform:uppercase;
+}
+
+.project h3 {
+    font-size:16px;
+    margin-bottom:7px;
+    overflow-wrap:anywhere;
+}
+
+.description {
+    color:#888;
+    font-size:12px;
+    line-height:1.5;
+    min-height:35px;
+    overflow-wrap:anywhere;
+}
+
+.project-meta {
+    border-top:1px solid #292929;
+    margin-top:15px;
+    padding-top:12px;
+    color:#777;
+    font-size:11px;
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+}
+
+.folder-name {
+    color:#bbb;
+    margin-top:12px;
+    font-size:11px;
+}
+
+.project-actions {
+    display:flex;
+    gap:7px;
+    margin-top:15px;
+    flex-wrap:wrap;
+}
+
+.project-actions button {
+    flex:1;
+    min-width:65px;
+    font-size:11px;
+}
+
+.empty {
+    text-align:center;
+    padding:55px 15px;
+    border:1px dashed #333;
+    border-radius:12px;
+    color:#888;
+    grid-column:1/-1;
+}
+
+.empty strong {
+    display:block;
+    color:#ddd;
+    font-size:17px;
+    margin-bottom:9px;
+}
+
+#message {
+    margin-bottom:15px;
+    font-size:12px;
+    color:#bbb;
+    line-height:1.5;
+}
+
+.modal {
+    position:fixed;
+    inset:0;
+    background:#000c;
+    z-index:30;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+}
+
+.modal.show {
+    display:flex;
+}
+
+.modal-box {
+    width:100%;
+    max-width:440px;
+    background:#111;
+    border:1px solid #333;
+    border-radius:13px;
+    padding:22px;
+    max-height:90vh;
+    overflow:auto;
+}
+
+.modal-box h2 {
+    font-size:20px;
+    margin-bottom:18px;
+}
+
+.field {
+    margin-bottom:14px;
+}
+
+.field label {
+    display:block;
+    color:#aaa;
+    font-size:12px;
+    margin-bottom:7px;
+}
+
+.field textarea {
+    min-height:80px;
+    resize:vertical;
+}
+
+.modal-actions {
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+}
+
+.modal-actions button {
+    flex:1;
+}
+
+footer {
+    text-align:center;
+    padding:30px 15px;
+    color:#666;
+    font-size:11px;
+    border-top:1px solid #222;
+    margin-top:45px;
+}
+
+@media(max-width:600px) {
+    main {
+        padding:24px 14px;
+    }
+
+    .stats {
+        gap:8px;
+    }
+
+    .stat {
+        padding:13px;
+    }
+
+    .stat h2 {
+        font-size:22px;
+    }
+
+    .stat small {
+        font-size:9px;
+    }
+
+    .filters {
+        grid-template-columns:1fr;
+    }
+
+    .welcome h1 {
+        font-size:23px;
+    }
+
+    header {
+        padding:0 14px;
+    }
+
+    .brand {
+        font-size:15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">OCS <span>PROJECT MANAGER</span></div>
+    <div class="header-right">
+        <span class="status" id="connection">CONNECTING...</span>
+        <button class="secondary" onclick="location.href='dashboard.html'">
+            Dashboard
+        </button>
+    </div>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h1>Project Workspace</h1>
+        <p>
+            Create, organize and manage your development projects.
+            Your projects are private to your account.
+        </p>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <small>Total Projects</small>
+            <h2 id="totalProjects">0</h2>
+        </div>
+
+        <div class="stat">
+            <small>Folders</small>
+            <h2 id="totalFolders">0</h2>
+        </div>
+
+        <div class="stat">
+            <small>Languages</small>
+            <h2 id="totalLanguages">0</h2>
+        </div>
+    </section>
+
+    <div id="message"></div>
+
+    <section class="toolbar">
+        <h2>My Projects</h2>
+        <button class="primary" onclick="openCreateModal()">
+            + New Project
+        </button>
+    </section>
+
+    <section class="filters">
+        <input
+            id="search"
+            type="search"
+            placeholder="Search projects..."
+            oninput="renderProjects()"
+        >
+
+        <select id="languageFilter" onchange="renderProjects()">
+            <option value="">All Languages</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="javascript">JavaScript</option>
+            <option value="python">Python</option>
+        </select>
+
+        <select id="folderFilter" onchange="renderProjects()">
+            <option value="">All Folders</option>
+        </select>
+    </section>
+
+    <section class="project-grid" id="projectGrid">
+        <div class="empty">Loading your projects...</div>
+    </section>
+
+</main>
+
+<footer>
+    OCS NETWORK © 2026<br>
+    THREE FOUNDERS. ONE NETWORK.
+</footer>
+
+<!-- PROJECT MODAL -->
+
+<div class="modal" id="projectModal">
+    <div class="modal-box">
+
+        <h2 id="modalTitle">Create New Project</h2>
+
+        <form id="projectForm">
+
+            <div class="field">
+                <label>Project Name</label>
+                <input
+                    id="projectName"
+                    type="text"
+                    maxlength="60"
+                    placeholder="e.g. My Website"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label>Description</label>
+                <textarea
+                    id="projectDescription"
+                    maxlength="300"
+                    placeholder="What is this project about?"
+                ></textarea>
+            </div>
+
+            <div class="field">
+                <label>Programming Language</label>
+                <select id="projectLanguage">
+                    <option value="html">HTML</option>
+                    <option value="css">CSS</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="python">Python</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Folder Name</label>
+                <input
+                    id="projectFolder"
+                    type="text"
+                    maxlength="40"
+                    placeholder="My Projects"
+                    value="My Projects"
+                >
+            </div>
+
+            <div class="modal-actions">
+                <button
+                    type="button"
+                    class="secondary"
+                    onclick="closeModal()"
+                >
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary" id="saveButton">
+                    Create Project
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+/* SUPABASE CONFIGURATION */
+
+const SUPABASE_URL =
+"https://bbrunqaiqyerepdevnph.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+let projects = [];
+let editingId = null;
+
+/* HELPERS */
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+}
+
+function showMessage(text, error = false) {
+    $("message").textContent = text;
+    $("message").style.color = error ? "#ff7777" : "#aaa";
+}
+
+function closeModal() {
+    $("projectModal").classList.remove("show");
+    $("projectForm").reset();
+    editingId = null;
+}
+
+function openCreateModal() {
+    editingId = null;
+    $("modalTitle").textContent = "Create New Project";
+    $("saveButton").textContent = "Create Project";
+    $("projectForm").reset();
+    $("projectFolder").value = "My Projects";
+    $("projectModal").classList.add("show");
+}
+
+function formatDate(date) {
+    return new Date(date).toLocaleDateString();
+}
+
+/* AUTHENTICATION */
+
+async function initialize() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error || !data.session) {
+        location.replace("index.html");
+        return;
+    }
+
+    currentUser = data.session.user;
+
+    $("connection").textContent = "CONNECTED";
+    await loadProjects();
+}
+
+db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT" || !session) {
+        location.replace("index.html");
+    }
+});
+
+/* LOAD PROJECTS */
+
+async function loadProjects() {
+    showMessage("Loading projects...");
+
+    const { data, error } = await db
+        .from("projects")
+        .select("*")
+        .eq("owner_id", currentUser.id)
+        .order("updated_at", { ascending:false });
+
+    if (error) {
+        showMessage("Could not load projects: " + error.message, true);
+        return;
+    }
+
+    projects = data || [];
+
+    updateStatistics();
+    updateFolderFilter();
+    renderProjects();
+
+    showMessage(
+        projects.length
+        ? "Your projects are ready."
+        : "No projects yet. Create your first project."
+    );
+}
+
+/* STATISTICS */
+
+function updateStatistics() {
+    $("totalProjects").textContent = projects.length;
+
+    const folders = new Set(
+        projects.map(p => p.folder || "My Projects")
+    );
+
+    const languages = new Set(
+        projects.map(p => p.language)
+    );
+
+    $("totalFolders").textContent = folders.size;
+    $("totalLanguages").textContent = languages.size;
+}
+
+/* FOLDER FILTER */
+
+function updateFolderFilter() {
+    const select = $("folderFilter");
+    const previous = select.value;
+
+    const folders = [
+        ...new Set(projects.map(
+            p => p.folder || "My Projects"
+        ))
+    ].sort();
+
+    select.innerHTML =
+        '<option value="">All Folders</option>' +
+        folders.map(folder =>
+            `<option value="${escapeHTML(folder)}">${escapeHTML(folder)}</option>`
+        ).join("");
+
+    if (folders.includes(previous)) {
+        select.value = previous;
+    }
+}
+
+/* DISPLAY PROJECTS */
+
+function renderProjects() {
+    const grid = $("projectGrid");
+
+    const search = $("search").value.toLowerCase().trim();
+    const language = $("languageFilter").value;
+    const folder = $("folderFilter").value;
+
+    const filtered = projects.filter(project => {
+        const matchesSearch =
+            (project.name || "").toLowerCase().includes(search) ||
+            (project.description || "").toLowerCase().includes(search);
+
+        const matchesLanguage =
+            !language || project.language === language;
+
+        const matchesFolder =
+            !folder || (project.folder || "My Projects") === folder;
+
+        return matchesSearch && matchesLanguage && matchesFolder;
+    });
+
+    if (!filtered.length) {
+        grid.innerHTML = `
+            <div class="empty">
+                <strong>No projects found</strong>
+                Try another search or create a new project.
+            </div>
+        `;
+        return;
+    }
+
+    grid.innerHTML = filtered.map(project => `
+        <article class="project">
+
+            <div class="project-top">
+                <div class="file-icon">⌘</div>
+                <span class="language">
+                    ${escapeHTML(project.language)}
+                </span>
+            </div>
+
+            <h3>${escapeHTML(project.name)}</h3>
+
+            <p class="description">
+                ${escapeHTML(project.description || "No description added.")}
+            </p>
+
+            <div class="folder-name">
+                📁 ${escapeHTML(project.folder || "My Projects")}
+            </div>
+
+            <div class="project-meta">
+                <span>Created ${formatDate(project.created_at)}</span>
+                <span>OCS</span>
+            </div>
+
+            <div class="project-actions">
+                <button
+                    class="primary"
+                    onclick="openEditor('${project.id}')"
+                >
+                    Open
+                </button>
+
+                <button
+                    class="secondary"
+                    onclick="editProject('${project.id}')"
+                >
+                    Edit
+                </button>
+
+                <button
+                    class="danger"
+                    onclick="deleteProject('${project.id}')"
+                >
+                    Delete
+                </button>
+            </div>
+
+        </article>
+    `).join("");
+}
+
+/* CREATE OR UPDATE PROJECT */
+
+$("projectForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!currentUser) return;
+
+    const name = $("projectName").value.trim();
+    const description = $("projectDescription").value.trim();
+    const language = $("projectLanguage").value;
+    const folder = $("projectFolder").value.trim() || "My Projects";
+
+    if (!name) {
+        showMessage("Enter a project name.", true);
+        return;
+    }
+
+    $("saveButton").disabled = true;
+    $("saveButton").textContent = "Saving...";
+
+    const payload = {
+        name,
+        description,
+        language,
+        folder,
+        updated_at: new Date().toISOString()
+    };
+
+    let result;
+
+    if (editingId) {
+        result = await db
+            .from("projects")
+            .update(payload)
+            .eq("id", editingId)
+            .eq("owner_id", currentUser.id);
+    } else {
+        result = await db
+            .from("projects")
+            .insert({
+                ...payload,
+                owner_id: currentUser.id
+            });
+    }
+
+    $("saveButton").disabled = false;
+    $("saveButton").textContent =
+        editingId ? "Save Changes" : "Create Project";
+
+    if (result.error) {
+        showMessage("Save failed: " + result.error.message, true);
+        return;
+    }
+
+    closeModal();
+
+    showMessage(
+        editingId ? "Project updated successfully." : "Project created successfully."
+    );
+
+    await loadProjects();
+});
+
+/* EDIT PROJECT */
+
+function editProject(id) {
+    const project = projects.find(p => p.id === id);
+
+    if (!project) return;
+
+    editingId = id;
+
+    $("modalTitle").textContent = "Edit Project";
+    $("saveButton").textContent = "Save Changes";
+
+    $("projectName").value = project.name || "";
+    $("projectDescription").value = project.description || "";
+    $("projectLanguage").value = project.language || "html";
+    $("projectFolder").value = project.folder || "My Projects";
+
+    $("projectModal").classList.add("show");
+}
+
+/* DELETE PROJECT */
+
+async function deleteProject(id) {
+    const project = projects.find(p => p.id === id);
+
+    if (!project) return;
+
+    if (!confirm(
+        `Delete "${project.name}" permanently? This also deletes its saved project files.`
+    )) return;
+
+    const { error } = await db
+        .from("projects")
+        .delete()
+        .eq("id", id)
+        .eq("owner_id", currentUser.id);
+
+    if (error) {
+        showMessage("Delete failed: " + error.message, true);
+        return;
+    }
+
+    showMessage("Project deleted.");
+    await loadProjects();
+}
+
+/* OPEN EDITOR */
+
+function openEditor(id) {
+    location.href = "editor.html?project=" + encodeURIComponent(id);
+}
+
+/* START */
+
+initialize();
+
+</script>
+
+</body>
+  </html>
+  
