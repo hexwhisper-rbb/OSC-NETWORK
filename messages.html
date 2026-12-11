@@ -4,534 +4,416 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#02090c">
+<meta name="theme-color" content="#050b0d">
 <title>OCS NETWORK | Messages</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+:root{
+  --bg:#05090b;
+  --panel:#0a1418;
+  --panel2:#0d1c20;
+  --cyan:#00eaff;
+  --green:#00ff9d;
+  --text:#e7fbff;
+  --muted:#78949b;
+  --border:rgba(0,234,255,.18);
+  --danger:#ff526b;
+}
+
 *{box-sizing:border-box;margin:0;padding:0}
 
-:root{
- --bg:#02090c;
- --panel:#061419;
- --panel2:#0a2027;
- --cyan:#00eaff;
- --green:#00ff9d;
- --border:rgba(0,234,255,.22);
- --muted:#7b9ba3;
- --white:#eaffff;
+body{
+  background:
+    radial-gradient(circle at 15% 15%,rgba(0,234,255,.08),transparent 35%),
+    radial-gradient(circle at 85% 80%,rgba(0,255,157,.06),transparent 35%),
+    var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  overflow:hidden;
 }
 
-html,body{
- width:100%;
- height:100%;
- overflow:hidden;
- background:var(--bg);
- color:var(--white);
- font-family:Arial,sans-serif;
-}
-
-button,input,textarea{font:inherit}
+button,input{font:inherit}
 button{cursor:pointer}
 
 .app{
- width:100%;
- height:100vh;
- height:100dvh;
- display:flex;
- flex-direction:column;
- overflow:hidden;
- position:relative;
- background:
- radial-gradient(ellipse at 15% 15%,rgba(0,234,255,.09),transparent 38%),
- radial-gradient(ellipse at 90% 80%,rgba(0,255,157,.06),transparent 35%),
- #02090c;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  max-width:1000px;
+  margin:auto;
+  position:relative;
+  overflow:hidden;
 }
 
-/* CYBER BACKGROUND */
-
-.app:before{
- content:"OCS NETWORK";
- position:absolute;
- top:43%;
- left:50%;
- transform:translate(-50%,-50%) rotate(-18deg);
- font-size:clamp(35px,9vw,85px);
- font-weight:900;
- letter-spacing:7px;
- color:rgba(0,234,255,.035);
- white-space:nowrap;
- pointer-events:none;
- z-index:0;
+header{
+  min-height:65px;
+  padding:12px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  background:rgba(5,12,15,.94);
+  z-index:5;
 }
 
-.app:after{
- content:"";
- position:absolute;
- inset:0;
- pointer-events:none;
- opacity:.13;
- background-image:
- linear-gradient(rgba(0,234,255,.12) 1px,transparent 1px),
- linear-gradient(90deg,rgba(0,234,255,.12) 1px,transparent 1px);
- background-size:34px 34px;
- z-index:0;
+.brand{
+  color:var(--cyan);
+  font-size:18px;
+  font-weight:900;
+  letter-spacing:2px;
+  text-shadow:0 0 12px rgba(0,234,255,.7);
 }
 
-.header,.main,.status,.bottom-nav{
- position:relative;
- z-index:1;
+.header-status{
+  font-size:10px;
+  color:var(--green);
+  letter-spacing:1px;
 }
 
-/* HEADER */
-
-.header{
- height:60px;
- min-height:60px;
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:0 16px;
- background:rgba(3,15,19,.96);
- border-bottom:1px solid var(--border);
- box-shadow:0 0 18px rgba(0,234,255,.07);
+main{
+  flex:1;
+  min-height:0;
+  position:relative;
+  overflow:hidden;
 }
 
-.logo{
- font-size:17px;
- font-weight:900;
- letter-spacing:2px;
- color:white;
- text-shadow:0 0 10px rgba(0,234,255,.7);
+.screen{
+  height:100%;
+  display:none;
+  flex-direction:column;
 }
 
-.logo span{color:var(--cyan)}
+.screen.active{display:flex}
 
-.connection{
- font-size:10px;
- color:var(--green);
- letter-spacing:1px;
+.section-title{
+  padding:15px;
+  color:var(--cyan);
+  font-size:12px;
+  letter-spacing:2px;
+  border-bottom:1px solid var(--border);
 }
 
-/* MAIN */
-
-.main{
- flex:1;
- min-height:0;
- overflow:hidden;
- position:relative;
+.member-list{
+  overflow-y:auto;
+  flex:1;
 }
 
-/* CONTACTS */
-
-.contacts-screen{
- height:100%;
- display:flex;
- flex-direction:column;
+.member{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px;
+  border-bottom:1px solid rgba(0,234,255,.08);
+  cursor:pointer;
+  transition:.2s;
 }
 
-.contacts-screen.hidden{display:none}
-
-.heading{padding:19px 16px 13px}
-
-.heading h2{
- font-size:22px;
- color:var(--cyan);
- text-shadow:0 0 12px rgba(0,234,255,.5);
- margin-bottom:6px;
+.member:active,.member:hover{
+  background:rgba(0,234,255,.07);
 }
-
-.heading p{
- font-size:12px;
- color:var(--muted);
-}
-
-.search-wrap{padding:0 14px 13px}
-
-.search-wrap input{
- width:100%;
- height:44px;
- background:rgba(5,25,31,.92);
- border:1px solid var(--border);
- border-radius:9px;
- color:white;
- padding:0 13px;
- outline:none;
- box-shadow:inset 0 0 10px rgba(0,234,255,.04);
-}
-
-.search-wrap input:focus{
- border-color:var(--cyan);
- box-shadow:0 0 12px rgba(0,234,255,.15);
-}
-
-.contact-list{
- flex:1;
- min-height:0;
- overflow-y:auto;
- padding:0 12px 12px;
-}
-
-.contact{
- width:100%;
- display:flex;
- align-items:center;
- gap:12px;
- padding:13px 10px;
- color:white;
- text-align:left;
- background:rgba(5,20,25,.75);
- border:1px solid rgba(0,234,255,.10);
- border-radius:10px;
- margin-bottom:8px;
-}
-
-.contact:active{background:#0b2931}
 
 .avatar{
- width:43px;
- height:43px;
- min-width:43px;
- border-radius:50%;
- display:grid;
- place-items:center;
- font-weight:bold;
- color:var(--cyan);
- background:#09232a;
- border:1px solid rgba(0,234,255,.55);
- box-shadow:0 0 12px rgba(0,234,255,.12);
+  width:43px;
+  height:43px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  background:linear-gradient(135deg,#063c45,#071a20);
+  border:1px solid var(--cyan);
+  color:var(--cyan);
+  font-weight:bold;
+  box-shadow:0 0 12px rgba(0,234,255,.15);
 }
 
-.contact-info{flex:1;min-width:0}
+.member-info{min-width:0;flex:1}
 
-.contact-name{
- font-size:14px;
- font-weight:bold;
- margin-bottom:5px;
+.member-name{
+  font-size:14px;
+  font-weight:bold;
+  overflow:hidden;
+  text-overflow:ellipsis;
 }
 
-.contact-role{
- font-size:10px;
- color:var(--green);
- text-transform:uppercase;
- letter-spacing:.5px;
+.member-role{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px;
 }
 
-.empty{
- padding:30px 15px;
- text-align:center;
- color:var(--muted);
- font-size:13px;
+.chat-top{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 13px;
+  min-height:65px;
+  border-bottom:1px solid var(--border);
+  background:rgba(7,17,20,.9);
 }
 
-/* CHAT */
-
-.chat-screen{
- height:100%;
- display:none;
- flex-direction:column;
- overflow:hidden;
-}
-
-.chat-screen.active{display:flex}
-
-.chat-header{
- height:59px;
- min-height:59px;
- display:flex;
- align-items:center;
- gap:9px;
- padding:0 10px;
- background:rgba(3,17,21,.97);
- border-bottom:1px solid var(--border);
-}
-
-.back-button,.refresh-button{
- background:#09232a;
- color:var(--cyan);
- border:1px solid var(--border);
- border-radius:8px;
- padding:9px 11px;
- font-size:11px;
+.back-btn{
+  border:1px solid var(--border);
+  color:var(--cyan);
+  background:transparent;
+  padding:8px 11px;
+  border-radius:8px;
 }
 
 .chat-person{flex:1;min-width:0}
 
 .chat-person strong{
- display:block;
- font-size:14px;
- color:white;
+  display:block;
+  font-size:14px;
 }
 
 .chat-person small{
- display:block;
- margin-top:4px;
- font-size:10px;
- color:var(--green);
+  color:var(--green);
+  font-size:10px;
 }
 
-/* MESSAGE HISTORY */
-
 .messages-area{
- flex:1;
- min-height:0;
- overflow-y:auto;
- padding:14px 12px;
- display:flex;
- flex-direction:column;
- gap:11px;
- position:relative;
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:15px 12px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  background:
+    linear-gradient(rgba(0,234,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,234,255,.025) 1px,transparent 1px);
+  background-size:28px 28px;
+  position:relative;
+}
+
+.messages-area:before{
+  content:"OCS NETWORK";
+  position:absolute;
+  top:42%;
+  left:50%;
+  transform:translate(-50%,-50%) rotate(-15deg);
+  font-size:clamp(30px,9vw,70px);
+  font-weight:900;
+  letter-spacing:5px;
+  color:rgba(0,234,255,.035);
+  white-space:nowrap;
+  pointer-events:none;
 }
 
 .message{
- max-width:84%;
- align-self:flex-start;
- padding:11px 13px;
- background:rgba(6,32,39,.96);
- border:1px solid rgba(0,234,255,.35);
- border-radius:12px 12px 12px 3px;
- box-shadow:0 0 12px rgba(0,234,255,.07);
- overflow-wrap:anywhere;
+  position:relative;
+  z-index:1;
+  max-width:84%;
+  padding:11px 12px;
+  border:1px solid rgba(0,234,255,.2);
+  background:rgba(8,25,30,.94);
+  border-radius:12px 12px 12px 3px;
+  align-self:flex-start;
+  overflow-wrap:anywhere;
+  box-shadow:0 0 12px rgba(0,234,255,.04);
 }
 
 .message.mine{
- align-self:flex-end;
- background:rgba(0,49,44,.95);
- border-color:rgba(0,255,157,.48);
- border-radius:12px 12px 3px 12px;
- box-shadow:0 0 13px rgba(0,255,157,.08);
+  align-self:flex-end;
+  border-color:rgba(0,255,157,.28);
+  background:rgba(5,34,28,.94);
+  border-radius:12px 12px 3px 12px;
 }
 
 .message-text{
- font-size:14px;
- line-height:1.5;
- white-space:pre-wrap;
- color:#eaffff;
+  font-size:14px;
+  line-height:1.5;
+  white-space:pre-wrap;
 }
 
 .message-time{
- font-size:9px;
- color:#80a8ad;
- text-align:right;
- margin-top:7px;
+  display:block;
+  text-align:right;
+  margin-top:7px;
+  color:var(--muted);
+  font-size:9px;
 }
 
-.message.mine .message-time{color:#8de8c4}
-
-.voice-label{
- font-size:11px;
- font-weight:bold;
- color:var(--cyan);
- margin-bottom:7px;
+.message img{
+  display:block;
+  max-width:100%;
+  max-height:240px;
+  border-radius:8px;
+  margin-top:5px;
 }
 
-.message.mine .voice-label{color:var(--green)}
-
-.voice-player{
- display:block;
- width:min(235px,65vw);
- height:38px;
+.message audio{
+  width:220px;
+  max-width:100%;
+  height:38px;
+  margin-top:5px;
 }
 
-.chat-empty{
- margin:auto;
- text-align:center;
- color:var(--muted);
- font-size:13px;
- padding:20px;
+.file-link{
+  display:block;
+  color:var(--cyan);
+  text-decoration:none;
+  border:1px solid var(--border);
+  padding:11px;
+  border-radius:8px;
+  margin-top:5px;
+  font-size:12px;
 }
 
-/* RECORDING STATUS */
+.file-link:active{background:rgba(0,234,255,.1)}
+
+.composer{
+  padding:10px;
+  background:rgba(5,13,16,.98);
+  border-top:1px solid var(--border);
+}
+
+.preview-box{
+  display:none;
+  padding:10px;
+  margin-bottom:9px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--panel);
+  font-size:11px;
+}
+
+.preview-box.show{display:block}
+
+.preview-line{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.preview-line button{
+  color:var(--danger);
+  border:0;
+  background:transparent;
+  padding:5px;
+}
 
 .recording-status{
- display:none;
- padding:8px 12px;
- background:#071c21;
- color:var(--cyan);
- font-size:11px;
- border-top:1px solid var(--border);
+  display:none;
+  color:var(--green);
+  font-size:11px;
+  padding:8px 3px;
 }
 
 .recording-status.show{display:block}
 
-.recording-dot{
- display:inline-block;
- width:8px;
- height:8px;
- border-radius:50%;
- background:var(--green);
- margin-right:7px;
- box-shadow:0 0 9px var(--green);
+.composer-row{
+  display:flex;
+  align-items:center;
+  gap:7px;
 }
 
-/* VOICE PREVIEW */
-
-.voice-preview{
- display:none;
- padding:10px 12px;
- background:#07191e;
- border-top:1px solid var(--border);
+.tool-btn{
+  width:39px;
+  height:39px;
+  flex-shrink:0;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--panel2);
+  color:var(--cyan);
+  font-size:17px;
 }
 
-.voice-preview.show{display:block}
-
-.voice-preview audio{
- width:100%;
- height:36px;
+#messageInput{
+  flex:1;
+  min-width:0;
+  height:42px;
+  padding:0 12px;
+  color:var(--text);
+  background:#091519;
+  border:1px solid var(--border);
+  outline:none;
+  border-radius:10px;
+  font-size:13px;
 }
 
-.preview-actions{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:8px;
- margin-top:7px;
+#messageInput:focus{
+  border-color:var(--cyan);
+  box-shadow:0 0 9px rgba(0,234,255,.15);
 }
 
-.preview-actions span{
- font-size:10px;
- color:var(--muted);
+.send-btn{
+  height:42px;
+  padding:0 14px;
+  border:0;
+  border-radius:10px;
+  background:var(--cyan);
+  color:#001014;
+  font-size:11px;
+  font-weight:900;
 }
 
-.preview-actions button{
- padding:8px 10px;
- border-radius:7px;
- border:1px solid var(--border);
- font-size:10px;
- font-weight:bold;
-}
-
-.discard-button{
- background:#142329;
- color:white;
-}
-
-.send-voice-button{
- background:var(--cyan);
- color:#001014;
- border-color:var(--cyan)!important;
-}
-
-/* MESSAGE COMPOSER */
-
-.composer{
- display:flex;
- align-items:flex-end;
- gap:7px;
- padding:9px;
- background:rgba(3,17,21,.98);
- border-top:1px solid var(--border);
- flex-shrink:0;
-}
-
-.composer textarea{
- flex:1;
- min-width:0;
- min-height:43px;
- max-height:100px;
- resize:none;
- background:#071c22;
- border:1px solid rgba(0,234,255,.3);
- border-radius:9px;
- color:white;
- padding:12px;
- font-size:14px;
- line-height:1.4;
- outline:none;
-}
-
-.composer textarea:focus{
- border-color:var(--cyan);
- box-shadow:0 0 10px rgba(0,234,255,.12);
-}
-
-.mic-button{
- height:43px;
- width:43px;
- min-width:43px;
- border-radius:9px;
- border:1px solid var(--cyan);
- background:#08252c;
- color:var(--cyan);
- font-size:18px;
- box-shadow:0 0 10px rgba(0,234,255,.1);
-}
-
-.mic-button.recording{
- background:var(--cyan);
- color:#001014;
- box-shadow:0 0 15px rgba(0,234,255,.5);
-}
-
-.send-button{
- height:43px;
- min-width:58px;
- border:1px solid var(--green);
- border-radius:9px;
- background:var(--green);
- color:#00150d;
- font-size:11px;
- font-weight:900;
-}
-
-.send-button:disabled,.mic-button:disabled{
- opacity:.45;
- cursor:not-allowed;
-}
-
-/* BOTTOM NAVIGATION */
+.send-btn:disabled{opacity:.4}
 
 .bottom-nav{
- height:63px;
- min-height:63px;
- display:flex;
- align-items:center;
- background:rgba(3,15,19,.98);
- border-top:1px solid var(--border);
- padding-bottom:env(safe-area-inset-bottom);
- box-shadow:0 -4px 18px rgba(0,234,255,.05);
+  min-height:62px;
+  display:flex;
+  align-items:center;
+  justify-content:space-around;
+  border-top:1px solid var(--border);
+  background:#060d10;
+  padding-bottom:env(safe-area-inset-bottom);
+  z-index:10;
 }
 
 .nav-item{
- flex:1;
- height:100%;
- display:flex;
- flex-direction:column;
- justify-content:center;
- align-items:center;
- gap:5px;
- text-decoration:none;
- color:#729097;
- font-size:9px;
+  flex:1;
+  text-decoration:none;
+  color:var(--muted);
+  text-align:center;
+  font-size:10px;
+  padding:9px 2px;
 }
 
-.nav-icon{font-size:19px}
+.nav-item span{
+  display:block;
+  font-size:19px;
+  margin-bottom:4px;
+}
 
-.nav-item.active{
- color:var(--cyan);
- text-shadow:0 0 10px rgba(0,234,255,.55);
+.nav-item.current{color:var(--cyan)}
+
+.empty{
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
+  padding:30px 15px;
 }
 
 .status{
- height:22px;
- min-height:22px;
- text-align:center;
- padding:4px 8px;
- background:#030f13;
- color:#64848a;
- font-size:10px;
- border-top:1px solid rgba(0,234,255,.1);
+  position:absolute;
+  left:50%;
+  bottom:75px;
+  transform:translateX(-50%);
+  background:#10262b;
+  color:var(--cyan);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 14px;
+  font-size:11px;
+  text-align:center;
+  width:max-content;
+  max-width:90%;
+  z-index:30;
+  display:none;
 }
 
+.status.show{display:block}
+
+.hidden{display:none!important}
+
 @media(min-width:700px){
- .app{
-  max-width:850px;
-  margin:auto;
-  border-left:1px solid var(--border);
-  border-right:1px solid var(--border);
- }
- body{display:flex;justify-content:center}
+  .app{border-left:1px solid var(--border);border-right:1px solid var(--border)}
+  .message{max-width:70%}
 }
 </style>
 </head>
@@ -539,647 +421,896 @@ button{cursor:pointer}
 <body>
 <div class="app">
 
-<header class="header">
- <div class="logo">OCS <span>NETWORK</span></div>
- <div class="connection" id="connectionStatus">CONNECTING...</div>
+<header>
+  <div class="brand">OCS NETWORK</div>
+  <div class="header-status">● NETWORK ACTIVE</div>
 </header>
 
-<main class="main">
+<main>
 
-<section class="contacts-screen" id="contactsScreen">
- <div class="heading">
-  <h2>MESSAGES</h2>
-  <p>Secure communication between network members.</p>
- </div>
+  <!-- MEMBER LIST -->
+  <section class="screen active" id="memberScreen">
+    <div class="section-title">/// PRIVATE COMMUNICATIONS</div>
+    <div class="member-list" id="memberList">
+      <div class="empty">LOADING NETWORK MEMBERS...</div>
+    </div>
+  </section>
 
- <div class="search-wrap">
-  <input id="contactSearch" type="search" placeholder="Search members...">
- </div>
+  <!-- CHAT SCREEN -->
+  <section class="screen" id="chatScreen">
 
- <div class="contact-list" id="contactList">
-  <div class="empty">Loading members...</div>
- </div>
-</section>
+    <div class="chat-top">
+      <button class="back-btn" id="backButton">‹</button>
+      <div class="avatar" id="chatAvatar">?</div>
+      <div class="chat-person">
+        <strong id="chatName">Select a member</strong>
+        <small id="chatRole">OCS NETWORK MEMBER</small>
+      </div>
+    </div>
 
-<section class="chat-screen" id="chatScreen">
+    <div class="messages-area" id="messagesArea">
+      <div class="empty">SELECT A CONVERSATION</div>
+    </div>
 
- <div class="chat-header">
-  <button class="back-button" id="backButton">← BACK</button>
-  <div class="chat-person">
-   <strong id="chatName">Member</strong>
-   <small id="chatRole">OCS NETWORK MEMBER</small>
-  </div>
-  <button class="refresh-button" id="refreshButton">↻</button>
- </div>
+    <div class="composer">
 
- <div class="messages-area" id="messagesArea">
-  <div class="chat-empty">Select a conversation.</div>
- </div>
+      <div class="preview-box" id="filePreview">
+        <div class="preview-line">
+          <div>
+            <strong id="filePreviewName">File</strong>
+            <div id="filePreviewSize" style="color:var(--muted);margin-top:4px"></div>
+          </div>
+          <button id="removeFile">REMOVE ✕</button>
+        </div>
+        <button class="send-btn" id="sendFile" style="margin-top:10px;width:100%">
+          SEND FILE
+        </button>
+      </div>
 
- <div class="recording-status" id="recordingStatus">
-  <span class="recording-dot"></span>
-  RECORDING: <strong id="recordingTimer">00:00</strong> / 02:00
- </div>
+      <div class="preview-box" id="voicePreview">
+        <div class="preview-line">
+          <strong>VOICE NOTE READY</strong>
+          <button id="removeVoice">REMOVE ✕</button>
+        </div>
+        <audio id="voiceAudioPreview" controls style="width:100%;margin-top:8px"></audio>
+        <button class="send-btn" id="sendVoice" style="width:100%;margin-top:8px">
+          SEND VOICE NOTE
+        </button>
+      </div>
 
- <div class="voice-preview" id="voicePreview">
-  <audio id="previewAudio" controls></audio>
-  <div class="preview-actions">
-   <span id="previewDuration">Voice note ready</span>
-   <div style="display:flex;gap:6px">
-    <button class="discard-button" id="discardVoice">DISCARD</button>
-    <button class="send-voice-button" id="sendVoice">SEND VOICE</button>
-   </div>
-  </div>
- </div>
+      <div class="recording-status" id="recordingStatus">
+        ● RECORDING: <span id="recordingTimer">00:00</span>
+        <button id="stopRecording" style="margin-left:12px;background:transparent;border:1px solid var(--green);color:var(--green);padding:5px 9px;border-radius:6px">
+          STOP
+        </button>
+      </div>
 
- <div class="composer">
-  <button class="mic-button" id="micButton" title="Record voice note">🎙</button>
-  <textarea id="messageInput" rows="1" maxlength="3000" placeholder="Write a message..."></textarea>
-  <button class="send-button" id="sendButton">SEND</button>
- </div>
+      <div class="composer-row">
+        <button class="tool-btn" id="attachButton" title="Attach file">＋</button>
+        <input type="file" id="fileInput" class="hidden"
+          accept="image/*,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx">
 
-</section>
+        <button class="tool-btn" id="recordButton" title="Record voice note">🎙</button>
+
+        <input type="text" id="messageInput"
+          placeholder="Write a message..." maxlength="3000"
+          autocomplete="off">
+
+        <button class="send-btn" id="sendButton">SEND</button>
+      </div>
+
+    </div>
+  </section>
+
 </main>
 
-<div class="status" id="statusBar">OCS NETWORK // SECURE MESSAGING</div>
-
 <nav class="bottom-nav">
- <a class="nav-item" href="dashboard.html">
-  <span class="nav-icon">⌂</span><span>HOME</span>
- </a>
- <a class="nav-item" href="members.html">
-  <span class="nav-icon">♙</span><span>MEMBERS</span>
- </a>
- <a class="nav-item active" href="messages.html">
-  <span class="nav-icon">✉</span><span>MESSAGES</span>
- </a>
- <a class="nav-item" href="editor.html">
-  <span class="nav-icon">⌘</span><span>EDITOR</span>
- </a>
+  <a href="dashboard.html" class="nav-item">
+    <span>⌂</span>HOME
+  </a>
+  <a href="members.html" class="nav-item">
+    <span>♙</span>MEMBERS
+  </a>
+  <a href="messages.html" class="nav-item current">
+    <span>✉</span>MESSAGES
+  </a>
+  <a href="editor.html" class="nav-item">
+    <span>⌘</span>EDITOR
+  </a>
 </nav>
 
+<div class="status" id="statusBox"></div>
 </div>
 
 <script>
-/* SUPABASE CONFIGURATION */
+/* =====================================
+   OCS NETWORK CONFIGURATION
+===================================== */
 
-const SUPABASE_URL =
-"https://bbrunqaiqyerepdevnph.supabase.co";
+const SUPABASE_URL="https://bbrunqaiqyerepdevnph.supabase.co";
+const SUPABASE_KEY="sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
 
-const SUPABASE_KEY =
-"sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
+const VOICE_BUCKET="message-voice-notes";
+const FILE_BUCKET="message-files";
 
-const BUCKET = "message-voice-notes";
-const MAX_RECORDING_SECONDS = 120;
+const MAX_RECORDING_SECONDS=120;
+const MAX_FILE_SIZE=10*1024*1024;
 
-const supabaseClient = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
+const supabaseClient=window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
-/* APP STATE */
+/* =====================================
+   APP STATE
+===================================== */
 
-let currentUser = null;
-let members = [];
-let selectedMember = null;
+let currentUser=null;
+let selectedMember=null;
+let members=[];
+let realtimeChannel=null;
 
-let mediaRecorder = null;
-let audioStream = null;
-let audioChunks = [];
-let recordingTimerInterval = null;
-let recordingSeconds = 0;
-let recordingBlob = null;
-let recordingUrl = null;
-let realtimeChannel = null;
-let loadingMessages = false;
+let selectedFile=null;
+let recordingBlob=null;
+let mediaRecorder=null;
+let audioStream=null;
+let recordingTimerInterval=null;
+let recordingSeconds=0;
 
-/* ELEMENT HELPER */
+/* =====================================
+   HELPERS
+===================================== */
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
 function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#039;"
- }[char]));
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
 }
 
 function showStatus(message){
- $("statusBar").textContent = message;
+  const box=$("statusBox");
+  box.textContent=message;
+  box.classList.add("show");
+
+  clearTimeout(showStatus.timeout);
+  showStatus.timeout=setTimeout(()=>{
+    box.classList.remove("show");
+  },3000);
 }
 
 function initials(name){
- return String(name || "M")
- .trim()
- .split(/\s+/)
- .slice(0,2)
- .map(part=>part[0] || "")
- .join("")
- .toUpperCase();
+  return String(name||"OC")
+    .trim()
+    .split(/\s+/)
+    .slice(0,2)
+    .map(word=>word[0]||"")
+    .join("")
+    .toUpperCase();
 }
 
-function formatTime(seconds){
- const mins=Math.floor(seconds/60).toString().padStart(2,"0");
- const secs=Math.floor(seconds%60).toString().padStart(2,"0");
- return mins+":"+secs;
+function formatTime(value){
+  return new Date(value).toLocaleTimeString([],{
+    hour:"2-digit",
+    minute:"2-digit"
+  });
 }
 
-/* AUTHENTICATION */
+function formatSize(bytes){
+  if(bytes<1024)return bytes+" B";
+  if(bytes<1048576)return (bytes/1024).toFixed(1)+" KB";
+  return (bytes/1048576).toFixed(2)+" MB";
+}
+
+function makeId(){
+  if(crypto.randomUUID)return crypto.randomUUID();
+  return Date.now().toString(36)+Math.random().toString(36).slice(2);
+}
+
+function showScreen(screen){
+  $("memberScreen").classList.remove("active");
+  $("chatScreen").classList.remove("active");
+  $(screen).classList.add("active");
+}
+
+/* =====================================
+   AUTHENTICATION
+===================================== */
 
 async function checkLogin(){
- const {data,error}=await supabaseClient.auth.getUser();
+  const {data,error}=await supabaseClient.auth.getUser();
 
- if(error || !data.user){
-  location.href="index.html";
-  return;
- }
-
- currentUser=data.user;
- $("connectionStatus").textContent="● ONLINE";
-
- await loadMembers();
-}
-
-/* LOAD MEMBERS */
-
-async function loadMembers(){
- $("contactList").innerHTML=
- '<div class="empty">Loading members...</div>';
-
- const {data,error}=await supabaseClient
- .from("profiles")
- .select("id,username,display_name,role")
- .neq("id",currentUser.id)
- .order("display_name",{ascending:true});
-
- if(error){
-  $("contactList").innerHTML=
-  '<div class="empty">Could not load members. Check your profiles permissions.</div>';
-  showStatus("MEMBER LIST ERROR");
-  return;
- }
-
- members=data || [];
- renderMembers(members);
-}
-
-/* CONTACT LIST */
-
-function renderMembers(list){
- if(!list.length){
-  $("contactList").innerHTML=
-  '<div class="empty">No other members found.</div>';
-  return;
- }
-
- $("contactList").innerHTML=list.map(member=>{
-  const name=member.display_name || member.username || "OCS Member";
-
-  return `
-  <button class="contact" data-id="${escapeHTML(member.id)}">
-   <div class="avatar">${escapeHTML(initials(name))}</div>
-   <div class="contact-info">
-    <div class="contact-name">${escapeHTML(name)}</div>
-    <div class="contact-role">${escapeHTML(member.role || "member")}</div>
-   </div>
-   <span style="color:#00eaff">›</span>
-  </button>`;
- }).join("");
-
- document.querySelectorAll(".contact").forEach(button=>{
-  button.addEventListener("click",()=>{
-   const member=members.find(item=>item.id===button.dataset.id);
-   if(member) openChat(member);
-  });
- });
-}
-
-/* CONTACT SEARCH */
-
-$("contactSearch").addEventListener("input",()=>{
- const query=$("contactSearch").value.toLowerCase().trim();
-
- renderMembers(members.filter(member=>
-  (member.display_name || "").toLowerCase().includes(query) ||
-  (member.username || "").toLowerCase().includes(query) ||
-  (member.role || "").toLowerCase().includes(query)
- ));
-});
-
-/* OPEN CHAT */
-
-async function openChat(member){
- stopRealtime();
- selectedMember=member;
-
- $("chatName").textContent=
- member.display_name || member.username || "OCS Member";
-
- $("chatRole").textContent=
- member.role || "OCS NETWORK MEMBER";
-
- $("contactsScreen").classList.add("hidden");
- $("chatScreen").classList.add("active");
-
- $("messageInput").value="";
- discardRecording();
-
- await loadMessages();
- subscribeToMessages();
-}
-
-/* BACK TO CONTACTS */
-
-$("backButton").addEventListener("click",()=>{
- stopRealtime();
- selectedMember=null;
- discardRecording();
-
- $("chatScreen").classList.remove("active");
- $("contactsScreen").classList.remove("hidden");
-});
-
-/* LOAD MESSAGES */
-
-async function loadMessages(){
- if(!selectedMember || loadingMessages)return;
-
- loadingMessages=true;
-
- $("messagesArea").innerHTML=
- '<div class="chat-empty">Loading conversation...</div>';
-
- const otherId=selectedMember.id;
-
- const filter=
- `and(sender_id.eq.${currentUser.id},recipient_id.eq.${otherId}),`+
- `and(sender_id.eq.${otherId},recipient_id.eq.${currentUser.id})`;
-
- const {data,error}=await supabaseClient
- .from("messages")
- .select("id,sender_id,recipient_id,content,created_at,message_type,media_path,duration_seconds")
- .or(filter)
- .order("created_at",{ascending:true})
- .limit(200);
-
- loadingMessages=false;
-
- if(error){
-  $("messagesArea").innerHTML=
-  '<div class="chat-empty">Unable to load messages. Check your messages table and policies.</div>';
-  showStatus("MESSAGE LOADING ERROR");
-  return;
- }
-
- await renderMessages(data || []);
-}
-
-/* DISPLAY MESSAGES */
-
-async function renderMessages(list){
- if(!list.length){
-  $("messagesArea").innerHTML=
-  '<div class="chat-empty">No messages yet. Start the conversation.</div>';
-  return;
- }
-
- const rendered=await Promise.all(list.map(async message=>{
-  const mine=message.sender_id===currentUser.id;
-
-  const date=new Date(message.created_at);
-  const time=date.toLocaleTimeString([],{
-   hour:"2-digit",
-   minute:"2-digit"
-  });
-
-  let body="";
-
-  if(message.message_type==="voice" && message.media_path){
-   const {data,error}=await supabaseClient.storage
-    .from(BUCKET)
-    .createSignedUrl(message.media_path,3600);
-
-   if(!error && data?.signedUrl){
-    body=`
-     <div class="voice-label">🎙 VOICE NOTE · ${formatTime(message.duration_seconds || 0)}</div>
-     <audio class="voice-player" controls preload="none" src="${escapeHTML(data.signedUrl)}"></audio>`;
-   }else{
-    body='<div class="message-text">Voice note unavailable.</div>';
-   }
-  }else{
-   body=`<div class="message-text">${escapeHTML(message.content)}</div>`;
+  if(error||!data.user){
+    showStatus("PLEASE LOGIN FIRST");
+    setTimeout(()=>location.href="index.html",1200);
+    return;
   }
 
-  return `
-  <div class="message ${mine ? "mine" : ""}">
-   ${body}
-   <div class="message-time">${escapeHTML(time)}</div>
-  </div>`;
- }));
+  currentUser=data.user;
 
- $("messagesArea").innerHTML=rendered.join("");
- $("messagesArea").scrollTop=$("messagesArea").scrollHeight;
+  await loadMembers();
 }
 
-/* SEND TEXT MESSAGE */
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){
+    location.href="index.html";
+  }
+});
+
+/* =====================================
+   LOAD MEMBERS
+===================================== */
+
+async function loadMembers(){
+  $("memberList").innerHTML=
+    '<div class="empty">LOADING MEMBERS...</div>';
+
+  const {data,error}=await supabaseClient
+    .from("profiles")
+    .select("id,username,display_name,role")
+    .neq("id",currentUser.id)
+    .order("username");
+
+  if(error){
+    console.error(error);
+    $("memberList").innerHTML=
+      '<div class="empty">UNABLE TO LOAD MEMBERS. CHECK PROFILES TABLE PERMISSIONS.</div>';
+    return;
+  }
+
+  members=data||[];
+  renderMembers();
+}
+
+function renderMembers(){
+  const list=$("memberList");
+
+  if(!members.length){
+    list.innerHTML='<div class="empty">NO OTHER MEMBERS FOUND.</div>';
+    return;
+  }
+
+  list.innerHTML=members.map(member=>{
+    const name=member.display_name||member.username||"OCS Member";
+
+    return `
+      <div class="member" data-id="${escapeHTML(member.id)}">
+        <div class="avatar">${escapeHTML(initials(name))}</div>
+        <div class="member-info">
+          <div class="member-name">${escapeHTML(name)}</div>
+          <div class="member-role">${escapeHTML(member.role||"MEMBER")}</div>
+        </div>
+        <div style="color:var(--cyan)">›</div>
+      </div>
+    `;
+  }).join("");
+
+  list.querySelectorAll(".member").forEach(element=>{
+    element.addEventListener("click",()=>{
+      const member=members.find(item=>item.id===element.dataset.id);
+      if(member)openChat(member);
+    });
+  });
+}
+
+/* =====================================
+   OPEN CONVERSATION
+===================================== */
+
+async function openChat(member){
+  selectedMember=member;
+
+  const name=member.display_name||member.username||"OCS Member";
+
+  $("chatName").textContent=name;
+  $("chatRole").textContent=member.role||"NETWORK MEMBER";
+  $("chatAvatar").textContent=initials(name);
+
+  showScreen("chatScreen");
+
+  discardRecording();
+  clearSelectedFile();
+
+  await loadMessages();
+  subscribeToMessages();
+}
+
+$("backButton").addEventListener("click",()=>{
+  selectedMember=null;
+
+  if(realtimeChannel){
+    supabaseClient.removeChannel(realtimeChannel);
+    realtimeChannel=null;
+  }
+
+  showScreen("memberScreen");
+});
+
+/* =====================================
+   LOAD MESSAGES
+===================================== */
+
+async function loadMessages(){
+  if(!selectedMember||!currentUser)return;
+
+  const area=$("messagesArea");
+
+  area.innerHTML='<div class="empty">LOADING MESSAGES...</div>';
+
+  const {data,error}=await supabaseClient
+    .from("messages")
+    .select(`
+      id,
+      sender_id,
+      recipient_id,
+      content,
+      created_at,
+      message_type,
+      media_path,
+      duration_seconds,
+      file_path,
+      file_name,
+      file_type
+    `)
+    .or(
+      `and(sender_id.eq.${currentUser.id},recipient_id.eq.${selectedMember.id}),and(sender_id.eq.${selectedMember.id},recipient_id.eq.${currentUser.id})`
+    )
+    .order("created_at",{ascending:true});
+
+  if(error){
+    console.error(error);
+    area.innerHTML=
+      '<div class="empty">UNABLE TO LOAD MESSAGES. CHECK TABLE COLUMNS AND POLICIES.</div>';
+    return;
+  }
+
+  if(!data||!data.length){
+    area.innerHTML='<div class="empty">NO MESSAGES YET. START THE CONVERSATION.</div>';
+    return;
+  }
+
+  area.innerHTML="";
+
+  for(const message of data){
+    const element=await createMessageElement(message);
+    area.appendChild(element);
+  }
+
+  area.scrollTop=area.scrollHeight;
+}
+
+/* =====================================
+   MESSAGE DISPLAY
+===================================== */
+
+async function createMessageElement(message){
+  const element=document.createElement("div");
+
+  const mine=message.sender_id===currentUser.id;
+  element.className="message"+(mine?" mine":"");
+
+  let content="";
+
+  if(message.message_type==="voice"&&message.media_path){
+    const {data,error}=await supabaseClient.storage
+      .from(VOICE_BUCKET)
+      .createSignedUrl(message.media_path,3600);
+
+    if(!error&&data){
+      content=`
+        <audio controls preload="none">
+          <source src="${escapeHTML(data.signedUrl)}">
+        </audio>
+        <div style="font-size:10px;color:var(--muted)">
+          VOICE NOTE · ${Number(message.duration_seconds||0)}s
+        </div>
+      `;
+    }else{
+      content='<div class="message-text">VOICE NOTE UNAVAILABLE</div>';
+    }
+
+  }else if(message.message_type==="file"&&message.file_path){
+
+    const {data,error}=await supabaseClient.storage
+      .from(FILE_BUCKET)
+      .createSignedUrl(message.file_path,3600);
+
+    if(!error&&data){
+      const url=escapeHTML(data.signedUrl);
+      const name=escapeHTML(message.file_name||"Shared file");
+      const type=message.file_type||"";
+
+      if(type.startsWith("image/")){
+        content=`
+          <a href="${url}" target="_blank" rel="noopener">
+            <img src="${url}" alt="${name}">
+          </a>
+          <a class="file-link" href="${url}" target="_blank" rel="noopener">
+            VIEW / DOWNLOAD ${name}
+          </a>
+        `;
+      }else{
+        content=`
+          <a class="file-link" href="${url}" target="_blank"
+             rel="noopener" download="${name}">
+            📎 ${name}<br>
+            <small>OPEN / DOWNLOAD FILE</small>
+          </a>
+        `;
+      }
+    }else{
+      content='<div class="message-text">FILE UNAVAILABLE</div>';
+    }
+
+  }else{
+    content=`<div class="message-text">${escapeHTML(message.content)}</div>`;
+  }
+
+  element.innerHTML=`
+    ${content}
+    <span class="message-time">${formatTime(message.created_at)}</span>
+  `;
+
+  return element;
+}
+
+/* =====================================
+   SEND TEXT MESSAGE
+===================================== */
 
 async function sendMessage(){
- if(!currentUser || !selectedMember)return;
+  const input=$("messageInput");
+  const content=input.value.trim();
 
- const content=$("messageInput").value.trim();
- if(!content)return;
+  if(!selectedMember){
+    showStatus("OPEN A CONVERSATION FIRST");
+    return;
+  }
 
- $("sendButton").disabled=true;
- $("sendButton").textContent="...";
+  if(!content||!currentUser)return;
 
- const {error}=await supabaseClient.from("messages").insert({
-  sender_id:currentUser.id,
-  recipient_id:selectedMember.id,
-  content:content,
-  message_type:"text",
-  duration_seconds:0
- });
+  $("sendButton").disabled=true;
 
- $("sendButton").disabled=false;
- $("sendButton").textContent="SEND";
+  const {error}=await supabaseClient
+    .from("messages")
+    .insert({
+      sender_id:currentUser.id,
+      recipient_id:selectedMember.id,
+      content:content,
+      message_type:"text",
+      duration_seconds:0
+    });
 
- if(error){
-  showStatus("MESSAGE FAILED TO SEND");
-  return;
- }
+  $("sendButton").disabled=false;
 
- $("messageInput").value="";
- $("messageInput").style.height="43px";
+  if(error){
+    console.error(error);
+    showStatus("MESSAGE FAILED TO SEND");
+    return;
+  }
 
- showStatus("MESSAGE SENT");
- await loadMessages();
+  input.value="";
+  await loadMessages();
 }
 
 $("sendButton").addEventListener("click",sendMessage);
 
 $("messageInput").addEventListener("keydown",event=>{
- if(event.key==="Enter" && !event.shiftKey){
-  event.preventDefault();
-  sendMessage();
- }
-});
-
-$("messageInput").addEventListener("input",()=>{
- $("messageInput").style.height="43px";
- $("messageInput").style.height=
- Math.min($("messageInput").scrollHeight,100)+"px";
-});
-
-/* START VOICE RECORDING */
-
-async function startRecording(){
- if(!selectedMember){
-  showStatus("OPEN A CONVERSATION FIRST");
-  return;
- }
-
- if(recordingBlob){
-  showStatus("SEND OR DISCARD THE CURRENT RECORDING FIRST");
-  return;
- }
-
- if(!navigator.mediaDevices ||
-    !navigator.mediaDevices.getUserMedia ||
-    !window.MediaRecorder){
-  showStatus("VOICE RECORDING NOT SUPPORTED");
-  return;
- }
-
- try{
-  audioStream=await navigator.mediaDevices.getUserMedia({
-   audio:true
-  });
-
-  let options={};
-
-  if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus")){
-   options.mimeType="audio/webm;codecs=opus";
-  }else if(MediaRecorder.isTypeSupported("audio/mp4")){
-   options.mimeType="audio/mp4";
+  if(event.key==="Enter"){
+    event.preventDefault();
+    sendMessage();
   }
-     
-  mediaRecorder.start(250);
+});
 
-  $("micButton").classList.add("recording");
-  $("micButton").textContent="■";
+/* =====================================
+   FILE SHARING
+===================================== */
 
-  $("recordingStatus").classList.add("show");
+const allowedTypes=[
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "application/pdf",
+  "text/plain",
+  "text/csv",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+];
+
+$("attachButton").addEventListener("click",()=>{
+  if(!selectedMember){
+    showStatus("OPEN A CONVERSATION FIRST");
+    return;
+  
+  }
+
+  $("fileInput").click();
+});
+
+$("fileInput").addEventListener("change",()=>{
+  const file=$("fileInput").files[0];
+  if(!file)return;
+
+  if(file.size>MAX_FILE_SIZE){
+    showStatus("FILE IS TOO LARGE. MAXIMUM 10 MB");
+    $("fileInput").value="";
+    return;
+  }
+
+  if(!allowedTypes.includes(file.type)){
+    showStatus("FILE TYPE NOT SUPPORTED");
+    $("fileInput").value="";
+    return;
+  }
+
+  selectedFile=file;
+
+  $("filePreviewName").textContent=file.name;
+  $("filePreviewSize").textContent=formatSize(file.size);
+  $("filePreview").classList.add("show");
   $("voicePreview").classList.remove("show");
 
-  $("messageInput").disabled=true;
-  $("sendButton").disabled=true;
+  showStatus("FILE READY TO SEND");
+});
 
-  $("recordingTimer").textContent="00:00";
-
-  recordingTimerInterval=setInterval(()=>{
-   recordingSeconds++;
-   $("recordingTimer").textContent=formatTime(recordingSeconds);
-
-   if(recordingSeconds>=MAX_RECORDING_SECONDS){
-    stopRecording();
-   }
-  },1000);
-
-  showStatus("RECORDING VOICE NOTE");
-
- }catch(error){
-  showStatus("MICROPHONE ACCESS DENIED OR UNAVAILABLE");
-
-  if(audioStream){
-   audioStream.getTracks().forEach(track=>track.stop());
-   audioStream=null;
-  }
- }
+function clearSelectedFile(){
+  selectedFile=null;
+  $("fileInput").value="";
+  $("filePreview").classList.remove("show");
 }
 
-/* STOP RECORDING */
+$("removeFile").addEventListener("click",()=>{
+  clearSelectedFile();
+  showStatus("ATTACHMENT REMOVED");
+});
+
+async function uploadAndSendFile(){
+  if(!selectedFile||!selectedMember||!currentUser)return;
+
+  const file=selectedFile;
+
+  $("sendFile").disabled=true;
+  $("sendFile").textContent="UPLOADING...";
+
+  const safeName=file.name
+    .replace(/[^a-zA-Z0-9._-]/g,"_")
+    .slice(0,120);
+
+  const path=`${currentUser.id}/${selectedMember.id}/${makeId()}-${safeName}`;
+
+  const {error:uploadError}=await supabaseClient.storage
+    .from(FILE_BUCKET)
+    .upload(path,file,{
+      contentType:file.type,
+      upsert:false
+    });
+
+  if(uploadError){
+    console.error(uploadError);
+    $("sendFile").disabled=false;
+    $("sendFile").textContent="SEND FILE";
+    showStatus("FILE UPLOAD FAILED. CHECK STORAGE POLICIES");
+    return;
+  }
+
+  const {error:messageError}=await supabaseClient
+    .from("messages")
+    .insert({
+      sender_id:currentUser.id,
+      recipient_id:selectedMember.id,
+      content:"[File: "+file.name+"]",
+      message_type:"file",
+      file_path:path,
+      file_name:file.name,
+      file_type:file.type,
+      duration_seconds:0
+    });
+
+  if(messageError){
+    console.error(messageError);
+
+    await supabaseClient.storage
+      .from(FILE_BUCKET)
+      .remove([path]);
+
+    $("sendFile").disabled=false;
+    $("sendFile").textContent="SEND FILE";
+    showStatus("FILE MESSAGE FAILED. CHECK TABLE PERMISSIONS");
+    return;
+  }
+
+  clearSelectedFile();
+
+  $("sendFile").disabled=false;
+  $("sendFile").textContent="SEND FILE";
+
+  showStatus("FILE SENT SUCCESSFULLY");
+  await loadMessages();
+}
+
+$("sendFile").addEventListener("click",uploadAndSendFile);
+
+
+/* =====================================
+   VOICE RECORDING
+===================================== */
+
+function formatDuration(seconds){
+  const minutes=Math.floor(seconds/60);
+  const remaining=seconds%60;
+
+  return String(minutes).padStart(2,"0")+":"+
+    String(remaining).padStart(2,"0");
+}
+
+async function startRecording(){
+  if(!selectedMember){
+    showStatus("OPEN A CONVERSATION FIRST");
+    return;
+  }
+
+  if(!navigator.mediaDevices||
+     !navigator.mediaDevices.getUserMedia){
+    showStatus("MICROPHONE NOT SUPPORTED IN THIS BROWSER");
+    return;
+  }
+
+  if(!window.MediaRecorder){
+    showStatus("VOICE RECORDING NOT SUPPORTED");
+    return;
+  }
+
+  try{
+    audioStream=await navigator.mediaDevices.getUserMedia({
+      audio:true
+    });
+
+    const options={};
+
+    if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus")){
+      options.mimeType="audio/webm;codecs=opus";
+    }else if(MediaRecorder.isTypeSupported("audio/webm")){
+      options.mimeType="audio/webm";
+    }
+
+    mediaRecorder=new MediaRecorder(audioStream,options);
+
+    const chunks=[];
+
+    mediaRecorder.ondataavailable=event=>{
+      if(event.data&&event.data.size>0){
+        chunks.push(event.data);
+      }
+    };
+
+    mediaRecorder.onstop=()=>{
+      const mime=mediaRecorder.mimeType||"audio/webm";
+
+      recordingBlob=new Blob(chunks,{type:mime});
+
+      $("voiceAudioPreview").src=
+        URL.createObjectURL(recordingBlob);
+
+      $("voicePreview").classList.add("show");
+      $("recordingStatus").classList.remove("show");
+
+      stopMicrophone();
+      $("recordButton").disabled=false;
+
+      showStatus("VOICE NOTE READY");
+    };
+
+    recordingSeconds=0;
+    $("recordingTimer").textContent="00:00";
+
+    $("recordingStatus").classList.add("show");
+    $("voicePreview").classList.remove("show");
+    $("filePreview").classList.remove("show");
+
+    mediaRecorder.start();
+
+    recordingTimerInterval=setInterval(()=>{
+      recordingSeconds++;
+
+      $("recordingTimer").textContent=
+        formatDuration(recordingSeconds);
+
+      if(recordingSeconds>=MAX_RECORDING_SECONDS){
+        stopRecording();
+      }
+    },1000);
+
+    $("recordButton").disabled=true;
+
+  }catch(error){
+    console.error(error);
+    stopMicrophone();
+    $("recordButton").disabled=false;
+
+    showStatus("MICROPHONE ACCESS DENIED OR UNAVAILABLE");
+  }
+}
+
+function stopMicrophone(){
+  if(audioStream){
+    audioStream.getTracks().forEach(track=>track.stop());
+    audioStream=null;
+  }
+}
 
 function stopRecording(){
- if(recordingTimerInterval){
   clearInterval(recordingTimerInterval);
-  recordingTimerInterval=null;
- }
 
- if(mediaRecorder && mediaRecorder.state!=="inactive"){
-  mediaRecorder.stop();
- }
-
- $("recordingStatus").classList.remove("show");
- $("messageInput").disabled=false;
- $("sendButton").disabled=false;
+  if(mediaRecorder&&mediaRecorder.state!=="inactive"){
+    mediaRecorder.stop();
+  }else{
+    stopMicrophone();
+    $("recordingStatus").classList.remove("show");
+    $("recordButton").disabled=false;
+  }
 }
-
-/* DISCARD RECORDING */
 
 function discardRecording(){
- if(recordingTimerInterval){
   clearInterval(recordingTimerInterval);
-  recordingTimerInterval=null;
- }
 
- if(mediaRecorder && mediaRecorder.state!=="inactive"){
-  mediaRecorder.onstop=null;
-  mediaRecorder.stop();
- }
+  if(mediaRecorder&&mediaRecorder.state!=="inactive"){
+    mediaRecorder.ondataavailable=null;
+    mediaRecorder.onstop=null;
+    mediaRecorder.stop();
+  }
 
- if(audioStream){
-  audioStream.getTracks().forEach(track=>track.stop());
-  audioStream=null;
- }
+  stopMicrophone();
 
- if(recordingUrl){
-  URL.revokeObjectURL(recordingUrl);
-  recordingUrl=null;
- }
+  mediaRecorder=null;
+  recordingBlob=null;
+  recordingSeconds=0;
 
- recordingBlob=null;
- mediaRecorder=null;
+  $("recordingStatus").classList.remove("show");
+  $("voicePreview").classList.remove("show");
+  $("recordButton").disabled=false;
 
- $("previewAudio").removeAttribute("src");
- $("voicePreview").classList.remove("show");
- $("recordingStatus").classList.remove("show");
+  const audio=$("voiceAudioPreview");
 
- $("micButton").classList.remove("recording");
- $("micButton").textContent="🎙";
-
- $("messageInput").disabled=false;
- $("sendButton").disabled=false;
+  if(audio.src){
+    URL.revokeObjectURL(audio.src);
+    audio.removeAttribute("src");
+    audio.load();
+  }
 }
 
-/* UPLOAD AND SEND VOICE NOTE */
+$("recordButton").addEventListener("click",startRecording);
+$("stopRecording").addEventListener("click",stopRecording);
 
-async function uploadVoiceNote(){
- if(!recordingBlob || !selectedMember)return;
-
- $("sendVoice").disabled=true;
- $("sendVoice").textContent="UPLOADING...";
-
- const extension=recordingBlob.type.includes("mp4")?"m4a":"webm";
- const fileName=crypto.randomUUID()+"."+extension;
- const path=`${currentUser.id}/${selectedMember.id}/${fileName}`;
-
- const {error:uploadError}=await supabaseClient.storage
-  .from(BUCKET)
-  .upload(path,recordingBlob,{
-   contentType:recordingBlob.type,
-   upsert:false
-  });
-
- if(uploadError){
-  $("sendVoice").disabled=false;
-  $("sendVoice").textContent="SEND VOICE";
-  showStatus("VOICE UPLOAD FAILED");
-  return;
- }
-
- const {error:messageError}=await supabaseClient
-  .from("messages")
-  .insert({
-   sender_id:currentUser.id,
-   recipient_id:selectedMember.id,
-   content:"[Voice note]",
-   message_type:"voice",
-   media_path:path,
-   duration_seconds:recordingSeconds
-  });
-
- if(messageError){
-  await supabaseClient.storage.from(BUCKET).remove([path]);
-  $("sendVoice").disabled=false;
-  $("sendVoice").textContent="SEND VOICE";
-  showStatus("VOICE NOTE COULD NOT BE SENT");
-  return;
- }
-
- discardRecording();
-
- $("sendVoice").disabled=false;
- $("sendVoice").textContent="SEND VOICE";
-
- showStatus("VOICE NOTE SENT");
- await loadMessages();
-}
-
-/* MICROPHONE BUTTON */
-
-$("micButton").addEventListener("click",()=>{
- if(mediaRecorder && mediaRecorder.state==="recording"){
-  stopRecording();
- }else{
-  startRecording();
- }
+$("removeVoice").addEventListener("click",()=>{
+  discardRecording();
+  showStatus("VOICE NOTE REMOVED");
 });
 
-$("discardVoice").addEventListener("click",()=>{
- discardRecording();
- showStatus("VOICE NOTE DISCARDED");
-});
 
-$("sendVoice").addEventListener("click",uploadVoiceNote);
+/* =====================================
+   SEND VOICE NOTE
+===================================== */
 
-/* REFRESH */
+async function sendVoiceNote(){
+  if(!recordingBlob||!selectedMember||!currentUser)return;
 
-$("refreshButton").addEventListener("click",loadMessages);
+  $("sendVoice").disabled=true;
+  $("sendVoice").textContent="UPLOADING...";
 
-/* REAL-TIME UPDATES */
+  const extension=recordingBlob.type.includes("mp4")?"m4a":"webm";
 
-function stopRealtime(){
- if(realtimeChannel){
-  supabaseClient.removeChannel(realtimeChannel);
-  realtimeChannel=null;
- }
+  const path=
+    `${currentUser.id}/${selectedMember.id}/${makeId()}.${extension}`;
+
+  const {error:uploadError}=await supabaseClient.storage
+    .from(VOICE_BUCKET)
+    .upload(path,recordingBlob,{
+      contentType:recordingBlob.type,
+      upsert:false
+    });
+
+  if(uploadError){
+    console.error(uploadError);
+
+    $("sendVoice").disabled=false;
+    $("sendVoice").textContent="SEND VOICE NOTE";
+
+    showStatus("VOICE UPLOAD FAILED. CHECK STORAGE POLICIES");
+    return;
+  }
+
+  const {error:messageError}=await supabaseClient
+    .from("messages")
+    .insert({
+      sender_id:currentUser.id,
+      recipient_id:selectedMember.id,
+      content:"[Voice note]",
+      message_type:"voice",
+      media_path:path,
+      duration_seconds:recordingSeconds
+    });
+
+  if(messageError){
+    console.error(messageError);
+
+    await supabaseClient.storage
+      .from(VOICE_BUCKET)
+      .remove([path]);
+
+    $("sendVoice").disabled=false;
+    $("sendVoice").textContent="SEND VOICE NOTE";
+
+    showStatus("VOICE MESSAGE FAILED. CHECK TABLE PERMISSIONS");
+    return;
+  }
+
+  discardRecording();
+
+  $("sendVoice").disabled=false;
+  $("sendVoice").textContent="SEND VOICE NOTE";
+
+  showStatus("VOICE NOTE SENT");
+  await loadMessages();
 }
+
+$("sendVoice").addEventListener("click",sendVoiceNote);
+
+
+/* =====================================
+   REALTIME MESSAGE UPDATES
+===================================== */
 
 function subscribeToMessages(){
- stopRealtime();
+  if(!selectedMember)return;
 
- if(!selectedMember)return;
+  if(realtimeChannel){
+    supabaseClient.removeChannel(realtimeChannel);
+    realtimeChannel=null;
+  }
 
- const otherId=selectedMember.id;
+  const conversationId=selectedMember.id;
 
- realtimeChannel=supabaseClient
-  .channel("ocs-chat-"+currentUser.id+"-"+otherId)
-  .on("postgres_changes",{
-   event:"INSERT",
-   schema:"public",
-   table:"messages"
-  },payload=>{
-   const msg=payload.new;
+  realtimeChannel=supabaseClient
+    .channel("ocs-messages-"+conversationId)
+    .on(
+      "postgres_changes",
+      {
+        event:"INSERT",
+        schema:"public",
+        table:"messages"
+      },
+      payload=>{
+        const message=payload.new;
 
-   const belongsToChat=
-    (msg.sender_id===currentUser.id && msg.recipient_id===otherId) ||
-    (msg.sender_id===otherId && msg.recipient_id===currentUser.id);
+        const belongsToConversation=
+          (message.sender_id===currentUser.id&&
+           message.recipient_id===conversationId)||
+          (message.sender_id===conversationId&&
+           message.recipient_id===currentUser.id);
 
-   if(belongsToChat)loadMessages();
-  })
-  .subscribe();
+        if(belongsToConversation){
+          loadMessages();
+        }
+      }
+    )
+    .subscribe();
 }
 
-/* CLEANUP */
 
-window.addEventListener("beforeunload",()=>{
- stopRealtime();
-
- if(audioStream){
-  audioStream.getTracks().forEach(track=>track.stop());
- }
-
- if(recordingTimerInterval){
-  clearInterval(recordingTimerInterval);
- }
-});
-
-/* START */
+/* =====================================
+   START APPLICATION
+===================================== */
 
 checkLogin();
-     </script>
+
+</script>
 </body>
 </html>
