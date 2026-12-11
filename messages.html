@@ -3,325 +3,872 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OCS NETWORK | Messages</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#080808;color:#eee;font-family:Arial,sans-serif;height:100dvh;overflow:hidden}
-header{height:55px;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 10px}
-.logo{font-size:15px;font-weight:bold;letter-spacing:1px}
-.logo span{color:#888}
-button{background:#1c1c1c;color:white;border:1px solid #444;border-radius:6px;padding:10px;cursor:pointer}
-.layout{height:calc(100dvh - 55px);display:flex;min-height:0}
-.sidebar{width:230px;flex-shrink:0;background:#101010;border-right:1px solid #292929;display:flex;flex-direction:column;min-height:0}
-.side-title{padding:14px 10px;color:#aaa;font-size:11px;border-bottom:1px solid #292929}
-.search{padding:9px}
-.search input{width:100%;padding:11px;background:#080808;color:white;border:1px solid #333;border-radius:6px;outline:none}
-.contacts{flex:1;overflow-y:auto;min-height:0}
-.contact{display:flex;align-items:center;gap:9px;padding:12px 9px;border-bottom:1px solid #222;cursor:pointer}
-.contact.active{background:#292929}
-.avatar{width:36px;height:36px;flex-shrink:0;border-radius:50%;background:#292929;border:1px solid #555;display:flex;align-items:center;justify-content:center;font-weight:bold}
-.contact-info{min-width:0}
-.contact-name{font-size:12px;font-weight:bold;overflow-wrap:anywhere}
-.contact-user{font-size:10px;color:#888;margin-top:4px}
-.chat{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
-.chat-header{height:58px;flex-shrink:0;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;gap:9px;padding:8px}
-.chat-header h3{font-size:13px}
-.chat-header small{font-size:10px;color:#888;display:block;margin-top:4px}
-#backBtn{display:none;font-size:11px;padding:9px}
-.messages{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-.message{max-width:85%;padding:11px 12px;border-radius:10px;background:#202020;border:1px solid #383838;align-self:flex-start;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
-.message.mine{background:#eee;color:#111;align-self:flex-end;border-color:#eee}
-.message-time{display:block;font-size:9px;opacity:.6;margin-top:6px}
-.empty{color:#888;text-align:center;margin:auto;padding:20px;font-size:12px;line-height:1.7}
-#notice{height:23px;flex-shrink:0;background:#101010;color:#888;padding:5px 10px;font-size:10px}
-.composer{flex-shrink:0;display:flex;align-items:flex-end;gap:7px;padding:10px;background:#111;border-top:1px solid #333;padding-bottom:max(10px,env(safe-area-inset-bottom))}
-.composer textarea{display:block;flex:1;min-width:0;min-height:45px;max-height:110px;resize:none;background:#080808;border:1px solid #444;border-radius:7px;color:white;padding:13px;font-size:14px;outline:none;font-family:Arial,sans-serif}
-.composer textarea:focus{border-color:#aaa}
-#sendBtn{background:#eee;color:#080808;border-color:#eee;font-weight:bold;min-width:65px;height:45px}
-@media(max-width:600px){
- .sidebar{width:105px}
- .side-title{font-size:9px;padding:12px 5px}
- .search{padding:5px}
- .search input{font-size:10px;padding:9px 4px}
- .contact{flex-direction:column;align-items:flex-start;padding:10px 6px;gap:5px}
- .avatar{width:29px;height:29px;font-size:11px}
- .contact-name{font-size:10px}
- .contact-user{font-size:9px}
- .chat-header{height:55px}
- .composer{padding:8px}
- .composer textarea{font-size:14px;padding:12px}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
-@media(max-width:600px){
- body.chat-open .sidebar{display:none}
- body.chat-open .chat{width:100%}
- body.chat-open #backBtn{display:block}
- body:not(.chat-open) .chat{display:none}
- body:not(.chat-open) .sidebar{width:100%;border-right:0}
+
+:root {
+    --bg: #080808;
+    --panel: #111;
+    --panel2: #181818;
+    --border: #292929;
+    --text: #f5f5f5;
+    --muted: #888;
+    --accent: #d9d9d9;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* TOP HEADER */
+
+.header {
+    height: 62px;
+    min-height: 62px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #101010;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: #888;
+}
+
+.header-status {
+    font-size: 11px;
+    color: #aaa;
+}
+
+/* MAIN CONTENT */
+
+.main {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+}
+
+/* CONTACTS SCREEN */
+
+.contacts-screen {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.section-heading {
+    padding: 18px 16px 12px;
+}
+
+.section-heading h2 {
+    font-size: 21px;
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.search-wrap {
+    padding: 0 16px 12px;
+}
+
+.search-wrap input {
+    width: 100%;
+    height: 43px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0 13px;
+    color: white;
+    outline: none;
+}
+
+.contact-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 12px 12px;
+}
+
+.contact {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 10px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #202020;
+    color: white;
+    text-align: left;
+}
+
+.contact:active {
+    background: #1a1a1a;
+}
+
+.avatar {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    border-radius: 50%;
+    background: #252525;
+    border: 1px solid #444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.contact-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.contact-name {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.contact-role {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px 15px;
+    font-size: 13px;
+}
+
+/* CHAT SCREEN */
+
+.chat-screen {
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.chat-screen.active {
+    display: flex;
+}
+
+.contacts-screen.hidden {
+    display: none;
+}
+
+.chat-header {
+    height: 60px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 12px;
+    background: #101010;
+    border-bottom: 1px solid var(--border);
+}
+
+.back-button {
+    background: transparent;
+    color: white;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 12px;
+}
+
+.chat-person {
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-person strong {
+    display: block;
+    font-size: 14px;
+}
+
+.chat-person small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.refresh-button {
+    background: #202020;
+    color: white;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+}
+
+/* MESSAGE HISTORY */
+
+.messages-area {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 15px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.message {
+    max-width: 82%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: #1b1b1b;
+    border: 1px solid #303030;
+    align-self: flex-start;
+    overflow-wrap: anywhere;
+}
+
+.message.mine {
+    align-self: flex-end;
+    background: #e8e8e8;
+    color: #111;
+    border-color: #e8e8e8;
+}
+
+.message-text {
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
+
+.message-time {
+    font-size: 9px;
+    opacity: 0.65;
+    margin-top: 6px;
+    text-align: right;
+}
+
+.chat-empty {
+    margin: auto;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 20px;
+}
+
+/* MESSAGE COMPOSER */
+
+.composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    background: #101010;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.composer textarea {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    max-height: 110px;
+    resize: none;
+    background: #202020;
+    border: 1px solid #393939;
+    border-radius: 10px;
+    color: white;
+    padding: 12px;
+    outline: none;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.send-button {
+    height: 44px;
+    min-width: 68px;
+    border: 0;
+    border-radius: 10px;
+    background: #eee;
+    color: #111;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.send-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav {
+    height: 66px;
+    min-height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: #101010;
+    border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-item {
+    flex: 1;
+    height: 100%;
+    background: transparent;
+    border: 0;
+    color: #777;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    font-size: 10px;
+}
+
+.nav-item .nav-icon {
+    font-size: 19px;
+}
+
+.nav-item.active {
+    color: white;
+}
+
+.nav-item.active .nav-icon {
+    color: white;
+}
+
+/* STATUS */
+
+.status {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 7px 12px;
+    text-align: center;
+    background: #101010;
+}
+
+@media (min-width: 700px) {
+    .app {
+        max-width: 850px;
+        margin: auto;
+        border-left: 1px solid #222;
+        border-right: 1px solid #222;
+    }
+
+    body {
+        display: flex;
+        justify-content: center;
+        background: #050505;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<header>
- <div class="logo">OCS <span>MESSAGES</span></div>
- <button onclick="location.href='dashboard.html'">DASHBOARD</button>
-</header>
+<div class="app">
 
-<div class="layout">
+    <header class="header">
+        <div class="logo">OCS <span>NETWORK</span></div>
+        <div class="header-status" id="accountStatus">CONNECTING...</div>
+    </header>
 
- <aside class="sidebar">
-  <div class="side-title">NETWORK CONTACTS</div>
-  <div class="search">
-   <input id="searchInput" placeholder="Search members..." oninput="renderContacts()">
-  </div>
-  <div class="contacts" id="contacts">
-   <div class="empty">Loading contacts...</div>
-  </div>
- </aside>
+    <main class="main">
 
- <section class="chat">
-  <div class="chat-header">
-   <button id="backBtn" onclick="backToContacts()">← BACK</button>
-   <div class="avatar" id="chatAvatar">O</div>
-   <div>
-    <h3 id="chatName">OCS NETWORK</h3>
-    <small id="chatUsername">Select a member</small>
-   </div>
-  </div>
+        <!-- CONTACTS -->
 
-  <div class="messages" id="messages">
-   <div class="empty">Select a member to start chatting.</div>
-  </div>
+        <section class="contacts-screen" id="contactsScreen">
 
-  <div id="notice">Private member messaging</div>
+            <div class="section-heading">
+                <h2>Messages</h2>
+                <p>Connect privately with network members.</p>
+            </div>
 
-  <form class="composer" id="messageForm">
-   <textarea id="messageInput" placeholder="Type your message here..." maxlength="3000" disabled required></textarea>
-   <button id="sendBtn" type="submit" disabled>SEND</button>
-  </form>
- </section>
+            <div class="search-wrap">
+                <input
+                    type="search"
+                    id="contactSearch"
+                    placeholder="Search members..."
+                >
+            </div>
+
+            <div class="contact-list" id="contactList">
+                <div class="empty">Loading members...</div>
+            </div>
+
+        </section>
+
+        <!-- CHAT -->
+
+        <section class="chat-screen" id="chatScreen">
+
+            <div class="chat-header">
+
+                <button class="back-button" id="backButton">
+                    ← BACK
+                </button>
+
+                <div class="chat-person">
+                    <strong id="chatName">Member</strong>
+                    <small id="chatRole">OCS NETWORK MEMBER</small>
+                </div>
+
+                <button class="refresh-button" id="refreshButton">
+                    ↻
+                </button>
+
+            </div>
+
+            <div class="messages-area" id="messagesArea">
+                <div class="chat-empty">Select a conversation.</div>
+            </div>
+
+            <div class="composer">
+
+                <textarea
+                    id="messageInput"
+                    maxlength="3000"
+                    rows="1"
+                    placeholder="Write a message..."
+                ></textarea>
+
+                <button class="send-button" id="sendButton">
+                    SEND
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <div class="status" id="statusBar">OCS NETWORK MESSAGING</div>
+
+    <!-- BOTTOM NAVIGATION -->
+
+    <nav class="bottom-nav">
+
+        <a class="nav-item" href="dashboard.html">
+            <span class="nav-icon">⌂</span>
+            <span>HOME</span>
+        </a>
+
+        <a class="nav-item" href="members.html">
+            <span class="nav-icon">♙</span>
+            <span>MEMBERS</span>
+        </a>
+
+        <a class="nav-item active" href="messages.html">
+            <span class="nav-icon">✉</span>
+            <span>MESSAGES</span>
+        </a>
+
+        <a class="nav-item" href="editor.html">
+            <span class="nav-icon">⌘</span>
+            <span>EDITOR</span>
+        </a>
+
+    </nav>
 
 </div>
 
 <script>
-const SUPABASE_URL="https://bbrunqaiqyerepdevnph.supabase.co";
-const SUPABASE_KEY="sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+/* SUPABASE CONFIGURATION */
 
-let user=null;
-let members=[];
-let selectedMember=null;
-let loadingMessages=false;
+const SUPABASE_URL = "https://bbrunqaiqyerepdevnph.supabase.co";
 
-const contactsBox=document.getElementById("contacts");
-const messagesBox=document.getElementById("messages");
-const messageInput=document.getElementById("messageInput");
-const sendBtn=document.getElementById("sendBtn");
+const SUPABASE_KEY =
+"sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
 
-function displayName(member){
- return member.display_name||member.username||"OCS Member";
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+/* APP STATE */
+
+let currentUser = null;
+let selectedMember = null;
+let members = [];
+let loadingMessages = false;
+
+/* ELEMENTS */
+
+const contactList = document.getElementById("contactList");
+const contactSearch = document.getElementById("contactSearch");
+const contactsScreen = document.getElementById("contactsScreen");
+const chatScreen = document.getElementById("chatScreen");
+const messagesArea = document.getElementById("messagesArea");
+const messageInput = document.getElementById("messageInput");
+const sendButton = document.getElementById("sendButton");
+const statusBar = document.getElementById("statusBar");
+
+/* HELPERS */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
 }
 
-function initials(name){
- return (name||"M").trim().charAt(0).toUpperCase();
+function showStatus(message) {
+    statusBar.textContent = message;
 }
 
-function notice(text){
- document.getElementById("notice").textContent=text;
+function getInitials(name) {
+    return String(name || "M")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(word => word[0] || "")
+        .join("")
+        .toUpperCase();
 }
 
-function showEmpty(text){
- messagesBox.innerHTML="";
- const div=document.createElement("div");
- div.className="empty";
- div.textContent=text;
- messagesBox.appendChild(div);
+/* AUTHENTICATION */
+
+async function checkLogin() {
+    const { data, error } =
+        await supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+        location.href = "index.html";
+        return;
+    }
+
+    currentUser = data.user;
+
+    document.getElementById("accountStatus").textContent =
+        "CONNECTED";
+
+    await loadMembers();
 }
 
-async function initialize(){
- try{
-  const {data,error}=await supabaseClient.auth.getSession();
-  if(error)throw error;
-  if(!data.session){location.href="index.html";return;}
-  user=data.session.user;
-  await loadContacts();
- }catch(error){
-  showEmpty("Error: "+error.message);
- }
+ /* LOAD MEMBERS */
+
+async function loadMembers() {
+    contactList.innerHTML =
+        '<div class="empty">Loading members...</div>';
+
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("id, username, display_name, role")
+        .neq("id", currentUser.id)
+        .order("display_name", { ascending: true });
+
+    if (error) {
+        contactList.innerHTML =
+            '<div class="empty">Could not load members. Check your profiles table permissions.</div>';
+
+        showStatus("MEMBER LIST ERROR");
+        return;
+    }
+
+    members = data || [];
+
+    renderMembers(members);
 }
 
-async function loadContacts(){
- const {data,error}=await supabaseClient
-  .from("profiles")
-  .select("id,username,display_name,role")
-  .neq("id",user.id)
-  .order("display_name");
+/* DISPLAY CONTACTS */
 
- if(error)throw error;
- members=data||[];
- renderContacts();
+function renderMembers(list) {
+    if (!list.length) {
+        contactList.innerHTML =
+            '<div class="empty">No other members found.</div>';
+        return;
+    }
+
+    contactList.innerHTML = list.map(member => {
+        const name = member.display_name ||
+                     member.username ||
+                     "OCS Member";
+
+        return `
+            <button class="contact"
+                data-member-id="${escapeHTML(member.id)}">
+
+                <div class="avatar">
+                    ${escapeHTML(getInitials(name))}
+                </div>
+
+                <div class="contact-info">
+                    <div class="contact-name">
+                        ${escapeHTML(name)}
+                    </div>
+
+                    <div class="contact-role">
+                        ${escapeHTML(member.role || "member")}
+                    </div>
+                </div>
+
+                <span>›</span>
+            </button>
+        `;
+    }).join("");
+
+    contactList.querySelectorAll(".contact").forEach(button => {
+        button.addEventListener("click", () => {
+            const member = members.find(
+                item => item.id === button.dataset.memberId
+            );
+
+            if (member) openChat(member);
+        });
+    });
 }
 
-function renderContacts(){
- const query=document.getElementById("searchInput").value.toLowerCase().trim();
- contactsBox.innerHTML="";
+/* SEARCH CONTACTS */
 
- const filtered=members.filter(m=>
-  (m.display_name||"").toLowerCase().includes(query)||
-  (m.username||"").toLowerCase().includes(query)
- );
+contactSearch.addEventListener("input", () => {
+    const query = contactSearch.value.toLowerCase().trim();
 
- if(!filtered.length){
-  contactsBox.textContent="No members found.";
-  contactsBox.style.color="#888";
-  contactsBox.style.padding="12px 6px";
-  return;
- }
+    const filtered = members.filter(member => {
+        const name = (member.display_name || "").toLowerCase();
+        const username = (member.username || "").toLowerCase();
+        const role = (member.role || "").toLowerCase();
 
- filtered.forEach(member=>{
-  const item=document.createElement("div");
-  item.className="contact"+(selectedMember?.id===member.id?" active":"");
+        return name.includes(query) ||
+               username.includes(query) ||
+               role.includes(query);
+    });
 
-  const avatar=document.createElement("div");
-  avatar.className="avatar";
-  avatar.textContent=initials(displayName(member));
-
-  const info=document.createElement("div");
-  info.className="contact-info";
-
-  const name=document.createElement("div");
-  name.className="contact-name";
-  name.textContent=displayName(member);
-
-  const username=document.createElement("div");
-  username.className="contact-user";
-  username.textContent="@"+(member.username||"member");
-
-  info.append(name,username);
-  item.append(avatar,info);
-  item.onclick=()=>selectMember(member);
-  contactsBox.appendChild(item);
- });
-}
-
-async function selectMember(member){
- selectedMember=member;
- document.body.classList.add("chat-open");
-
- document.getElementById("chatName").textContent=displayName(member);
- document.getElementById("chatUsername").textContent="@"+(member.username||"member");
- document.getElementById("chatAvatar").textContent=initials(displayName(member));
-
- messageInput.disabled=false;
- sendBtn.disabled=false;
-
- renderContacts();
- await loadMessages();
-}
-
-function backToContacts(){
- document.body.classList.remove("chat-open");
-}
-
-async function loadMessages(){
- if(!selectedMember||loadingMessages)return;
-
- loadingMessages=true;
- showEmpty("Loading messages...");
-
- try{
-  const other=selectedMember.id;
-
-  const {data,error}=await supabaseClient
-   .from("messages")
-   .select("id,sender_id,recipient_id,content,created_at")
-   .or(
-    "and(sender_id.eq."+user.id+",recipient_id.eq."+other+"),"+
-    "and(sender_id.eq."+other+",recipient_id.eq."+user.id+")"
-   )
-   .order("created_at",{ascending:true})
-   .limit(200);
-
-  if(error)throw error;
-  renderMessages(data||[]);
-
- }catch(error){
-  showEmpty("Could not load messages: "+error.message);
- }finally{
-  loadingMessages=false;
- }
-}
-
-function renderMessages(data){
- messagesBox.innerHTML="";
-
- if(!data.length){
-  showEmpty("No messages yet. Start the conversation.");
-  return;
- }
-
- data.forEach(message=>{
-  const bubble=document.createElement("div");
-  bubble.className="message"+(message.sender_id===user.id?" mine":"");
-
-  const content=document.createElement("div");
-  content.textContent=message.content;
-
-  const time=document.createElement("span");
-  time.className="message-time";
-  time.textContent=new Date(message.created_at).toLocaleString();
-
-  bubble.append(content,time);
-  messagesBox.appendChild(bubble);
- });
-
- messagesBox.scrollTop=messagesBox.scrollHeight;
-}
-
-document.getElementById("messageForm").addEventListener("submit",async event=>{
- event.preventDefault();
-
- if(!selectedMember)return;
-
- const content=messageInput.value.trim();
- if(!content)return;
-
- sendBtn.disabled=true;
- notice("Sending message...");
-
- try{
-  const {error}=await supabaseClient.from("messages").insert({
-   sender_id:user.id,
-   recipient_id:selectedMember.id,
-   content:content
-  });
-
-  if(error)throw error;
-
-  messageInput.value="";
-  await loadMessages();
-  notice("Message sent successfully.");
-
- }catch(error){
-  notice("Message failed: "+error.message);
- }finally{
-  sendBtn.disabled=false;
-  messageInput.focus();
- }
+    renderMembers(filtered);
 });
 
-messageInput.addEventListener("keydown",event=>{
- if(event.key==="Enter"&&!event.shiftKey){
-  event.preventDefault();
-  document.getElementById("messageForm").requestSubmit();
- }
+/* OPEN CHAT */
+
+async function openChat(member) {
+    selectedMember = member;
+
+    const name = member.display_name ||
+                 member.username ||
+                 "OCS Member";
+
+    document.getElementById("chatName").textContent = name;
+
+    document.getElementById("chatRole").textContent =
+        member.role || "OCS NETWORK MEMBER";
+
+    contactsScreen.classList.add("hidden");
+    chatScreen.classList.add("active");
+
+    messageInput.value = "";
+
+    await loadMessages();
+
+    messageInput.focus();
+}
+
+/* BACK TO CONTACTS */
+
+document.getElementById("backButton").addEventListener("click", () => {
+    selectedMember = null;
+
+    chatScreen.classList.remove("active");
+    contactsScreen.classList.remove("hidden");
+
+    messageInput.value = "";
 });
 
-initialize();
+/* LOAD CONVERSATION */
+
+async function loadMessages() {
+    if (!selectedMember || loadingMessages) return;
+
+    loadingMessages = true;
+
+    messagesArea.innerHTML =
+        '<div class="chat-empty">Loading conversation...</div>';
+
+    const otherId = selectedMember.id;
+
+    const filter =
+        `and(sender_id.eq.${currentUser.id},recipient_id.eq.${otherId}),` +
+        `and(sender_id.eq.${otherId},recipient_id.eq.${currentUser.id})`;
+
+    const { data, error } = await supabaseClient
+        .from("messages")
+        .select("id, sender_id, recipient_id, content, created_at")
+        .or(filter)
+        .order("created_at", { ascending: true })
+        .limit(200);
+
+    loadingMessages = false;
+
+    if (error) {
+        messagesArea.innerHTML =
+            '<div class="chat-empty">Unable to load messages. Make sure the messages database table and policies have been created.</div>';
+
+        showStatus("MESSAGE LOADING ERROR");
+        return;
+    }
+
+    renderMessages(data || []);
+}
+
+/* DISPLAY MESSAGES */
+
+function renderMessages(list) {
+    if (!list.length) {
+        messagesArea.innerHTML =
+            '<div class="chat-empty">No messages yet. Start the conversation.</div>';
+        return;
+    }
+
+    messagesArea.innerHTML = list.map(message => {
+        const mine = message.sender_id === currentUser.id;
+
+        const date = new Date(message.created_at);
+
+        const time = date.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+
+        return `
+            <div class="message ${mine ? "mine" : ""}">
+                <div class="message-text">
+                    ${escapeHTML(message.content)}
+                </div>
+
+                <div class="message-time">
+                    ${escapeHTML(time)}
+                </div>
+            </div>
+        `;
+    }).join("");
+
+    messagesArea.scrollTop = messagesArea.scrollHeight;
+}
+
+/* SEND MESSAGE */
+
+async function sendMessage() {
+    if (!currentUser || !selectedMember) return;
+
+    const content = messageInput.value.trim();
+
+    if (!content) {
+        showStatus("TYPE A MESSAGE FIRST");
+        return;
+    }
+
+    if (content.length > 3000) {
+        showStatus("MESSAGE IS TOO LONG");
+        return;
+    }
+
+    sendButton.disabled = true;
+    sendButton.textContent = "SENDING";
+
+    const { error } = await supabaseClient
+        .from("messages")
+        .insert({
+            sender_id: currentUser.id,
+            recipient_id: selectedMember.id,
+            content: content
+        });
+
+    sendButton.disabled = false;
+    sendButton.textContent = "SEND";
+
+    if (error) {
+        showStatus("MESSAGE FAILED TO SEND");
+        return;
+    }
+
+    messageInput.value = "";
+    messageInput.style.height = "44px";
+
+    showStatus("MESSAGE SENT");
+
+    await loadMessages();
+}
+
+/* SEND BUTTON */
+
+sendButton.addEventListener("click", sendMessage);
+
+/* ENTER TO SEND */
+
+messageInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
+
+/* TEXTAREA AUTO HEIGHT */
+
+messageInput.addEventListener("input", () => {
+    messageInput.style.height = "44px";
+
+    messageInput.style.height =
+        Math.min(messageInput.scrollHeight, 110) + "px";
+});
+
+/* REFRESH CONVERSATION */
+
+document.getElementById("refreshButton")
+    .addEventListener("click", loadMessages);
+
+/* START APP */
+
+checkLogin();
 </script>
 
 </body>
