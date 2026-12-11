@@ -3,294 +3,62 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OCS NETWORK | Code Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCS Code Editor</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.6/ace.js"></script>
 
 <style>
-:root{
-    --bg:#080808;
-    --panel:#111;
-    --panel2:#191919;
-    --border:#303030;
-    --text:#eee;
-    --muted:#999;
-}
-
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:Arial,sans-serif;
-    height:100vh;
-    overflow:hidden;
-}
-
-button,select,input{font:inherit}
-
-button{
-    border:1px solid #404040;
-    background:#202020;
-    color:white;
-    padding:10px 12px;
-    border-radius:6px;
-    cursor:pointer;
-    font-size:12px;
-    white-space:nowrap;
-}
-
-button:active{transform:scale(.97)}
-
+body{background:#080808;color:#eee;font-family:Arial,sans-serif;height:100vh;overflow:hidden}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid #333;background:#171717;color:#eee;padding:10px 12px;border-radius:6px}
+button:active{background:#333}
 button:disabled{opacity:.5;cursor:not-allowed}
-
-.primary{
-    background:#fff;
-    color:#000;
-    border-color:#fff;
-    font-weight:bold;
+header{height:58px;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:8px}
+.logo{font-size:17px;font-weight:bold;letter-spacing:1px;white-space:nowrap}
+.logo span{color:#999}
+.header-actions{display:flex;gap:7px}
+.header-actions button{font-size:12px}
+#saveTop{background:#eee;color:#111;border-color:#eee;font-weight:bold}
+#status{height:27px;background:#101010;color:#999;padding:6px 12px;font-size:11px;border-bottom:1px solid #222}
+.workspace{display:flex;height:calc(100vh - 85px);min-height:0}
+.sidebar{width:210px;flex-shrink:0;background:#101010;border-right:1px solid #292929;display:flex;flex-direction:column;min-height:0}
+.side-heading{padding:13px 12px;font-size:11px;color:#aaa;letter-spacing:1px;border-bottom:1px solid #252525}
+.file-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:9px}
+.file-actions button{font-size:11px;padding:9px 5px}
+.file-list{overflow:auto;padding:6px;flex:1}
+.file-item{padding:11px 9px;border-radius:5px;font-size:13px;cursor:pointer;color:#bbb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:3px}
+.file-item.active{background:#292929;color:white;border-left:3px solid white}
+.file-item:active{background:#333}
+.editor-area{flex:1;min-width:0;display:flex;flex-direction:column}
+.tabs{height:42px;background:#111;display:flex;overflow-x:auto;border-bottom:1px solid #292929;flex-shrink:0}
+.tab{padding:12px 15px;font-size:12px;color:#888;white-space:nowrap;border-right:1px solid #292929;cursor:pointer}
+.tab.active{background:#1c1c1c;color:white;border-bottom:2px solid white}
+.toolbar{height:43px;background:#111;display:flex;align-items:center;justify-content:space-between;padding:5px 9px;gap:8px;border-bottom:1px solid #292929}
+.toolbar span{font-size:11px;color:#888}
+.toolbar select{background:#1b1b1b;color:white;border:1px solid #333;border-radius:5px;padding:7px;font-size:11px;max-width:125px}
+#editor{flex:1;min-height:0;width:100%;font-size:14px}
+.bottom-bar{min-height:62px;background:#111;border-top:1px solid #292929;display:flex;align-items:center;justify-content:space-around;gap:7px;padding:8px}
+.bottom-bar button{font-size:11px;font-weight:bold;flex:1;padding:12px 5px;white-space:nowrap}
+#runBtn{background:#eee;color:#080808;border-color:#eee;font-size:13px;flex:1.35}
+.mobile-files{display:none}
+@media(max-width:650px){
+ .sidebar{width:145px}
+ .logo{font-size:14px}
+ .header-actions button{padding:9px 8px;font-size:10px}
+ .file-actions{grid-template-columns:1fr}
+ .file-item{font-size:12px;padding:10px 6px}
+ .bottom-bar{gap:5px;padding:7px 5px}
+ .bottom-bar button{font-size:10px;padding:12px 3px}
+ #runBtn{font-size:12px}
 }
-
-.danger{
-    color:#ff8585;
-    border-color:#542d2d;
-    background:#241313;
-}
-
-header{
-    height:60px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:0 12px;
-    background:#101010;
-    border-bottom:1px solid var(--border);
-    gap:8px;
-}
-
-.brand{
-    font-size:15px;
-    font-weight:900;
-    letter-spacing:1px;
-    white-space:nowrap;
-}
-
-.brand span{color:#888}
-
-.header-actions{
-    display:flex;
-    align-items:center;
-    gap:6px;
-}
-
-#status{
-    font-size:10px;
-    color:#aaa;
-}
-
-.workspace{
-    display:flex;
-    height:calc(100vh - 60px);
-}
-
-.sidebar{
-    width:190px;
-    min-width:115px;
-    background:#101010;
-    border-right:1px solid var(--border);
-    display:flex;
-    flex-direction:column;
-}
-
-.section-label{
-    font-size:10px;
-    letter-spacing:1px;
-    color:#888;
-    padding:16px 10px 8px;
-    font-weight:bold;
-}
-
-#projectName{
-    padding:0 10px 13px;
-    font-size:12px;
-    overflow-wrap:anywhere;
-}
-
-.file-toolbar{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:5px;
-    padding:0 7px 10px;
-}
-
-.file-toolbar button{
-    padding:9px 4px;
-    font-size:10px;
-}
-
-#fileList{
-    flex:1;
-    overflow-y:auto;
-}
-
-.file-item{
-    padding:12px 9px;
-    border-left:3px solid transparent;
-    font-size:11px;
-    color:#aaa;
-    cursor:pointer;
-    overflow-wrap:anywhere;
-}
-
-.file-item.active{
-    background:#222;
-    color:#fff;
-    border-left-color:white;
-}
-
-.file-item:hover{background:#1c1c1c}
-
-.sidebar-bottom{
-    padding:8px;
-    display:grid;
-    gap:6px;
-}
-
-.sidebar-bottom button{width:100%}
-
-.main{
-    flex:1;
-    min-width:0;
-    display:flex;
-    flex-direction:column;
-}
-
-.tabs{
-    min-height:39px;
-    display:flex;
-    overflow-x:auto;
-    background:#151515;
-    border-bottom:1px solid var(--border);
-}
-
-.tab{
-    padding:12px;
-    font-size:11px;
-    color:#aaa;
-    white-space:nowrap;
-    border-right:1px solid #292929;
-    cursor:pointer;
-}
-
-.tab.active{
-    background:#242424;
-    color:white;
-    border-bottom:2px solid white;
-}
-
-.editor-toolbar{
-    min-height:42px;
-    background:#151515;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:0 10px;
-    gap:8px;
-}
-
-#activeFile{
-    font-size:11px;
-    color:#ccc;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-}
-
-#languageSelect{
-    background:#222;
-    color:white;
-    border:1px solid #444;
-    border-radius:5px;
-    padding:7px;
-    font-size:11px;
-}
-
-#editor{
-    flex:1;
-    width:100%;
-    font-size:14px;
-    min-height:0;
-}
-
-.actionbar{
-    background:#101010;
-    border-top:1px solid var(--border);
-    padding:9px;
-    display:flex;
-    flex-wrap:wrap;
-    gap:7px;
-    justify-content:space-between;
-    align-items:center;
-}
-
-.action-group{
-    display:flex;
-    flex-wrap:wrap;
-    gap:7px;
-}
-
-.actionbar button{
-    min-height:39px;
-}
-
-.preview-button{
-    background:#fff;
-    color:#000;
-    border:1px solid white;
-    font-weight:900;
-}
-
-footer{
-    background:#101010;
-    border-top:1px solid #252525;
-    min-height:28px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:5px 10px;
-    color:#777;
-    font-size:9px;
-}
-
-#message{
-    position:fixed;
-    bottom:78px;
-    left:50%;
-    transform:translateX(-50%);
-    background:#222;
-    border:1px solid #555;
-    padding:10px 15px;
-    border-radius:8px;
-    font-size:11px;
-    display:none;
-    z-index:20;
-    max-width:90%;
-}
-
-@media(max-width:600px){
-    header{padding:0 7px}
-    .brand{font-size:12px}
-    #status{display:none}
-    .header-actions button{font-size:10px;padding:9px 7px}
-    .sidebar{width:120px;min-width:105px}
-    .file-toolbar button{font-size:9px}
-    .actionbar{padding:7px}
-    .actionbar button{font-size:10px;padding:9px 8px}
-    .action-group{gap:5px}
-    .section-label{padding-left:8px}
-    #projectName{padding-left:8px;font-size:11px}
+@media(max-width:380px){
+ .sidebar{width:120px}
+ .logo{font-size:12px}
+ .header-actions button{font-size:9px;padding:8px 6px}
+ .bottom-bar button{font-size:9px}
 }
 </style>
 </head>
@@ -298,492 +66,433 @@ footer{
 <body>
 
 <header>
-    <div class="brand">OCS <span>CODE EDITOR</span></div>
-
+    <div class="logo">OCS <span>CODE EDITOR</span></div>
     <div class="header-actions">
-        <span id="status">CONNECTING</span>
         <button onclick="goProjects()">PROJECTS</button>
-        <button class="primary" id="saveButton" onclick="saveFile()">SAVE</button>
+        <button id="saveTop" onclick="saveFile()">SAVE</button>
     </div>
 </header>
+
+<div id="status">Starting OCS Editor...</div>
 
 <div class="workspace">
 
     <aside class="sidebar">
+        <div class="side-heading">FILE EXPLORER</div>
 
-        <div class="section-label">CURRENT PROJECT</div>
-        <div id="projectName">Loading...</div>
-
-        <div class="section-label">FILE EXPLORER</div>
-
-        <div class="file-toolbar">
+        <div class="file-actions">
             <button onclick="createFile()">+ FILE</button>
             <button onclick="renameFile()">RENAME</button>
+            <button onclick="deleteFile()">DELETE</button>
+            <button onclick="downloadFile()">DOWNLOAD</button>
         </div>
 
-        <div id="fileList"></div>
-
-        <div class="sidebar-bottom">
-            <button class="danger" onclick="deleteFile()">DELETE FILE</button>
-            <button onclick="downloadFile()">DOWNLOAD FILE</button>
-        </div>
-
+        <div class="file-list" id="fileList"></div>
     </aside>
 
-    <section class="main">
-
+    <section class="editor-area">
         <div class="tabs" id="tabs"></div>
 
-        <div class="editor-toolbar">
-            <span id="activeFile">No file selected</span>
-
+        <div class="toolbar">
+            <span id="currentFile">No file selected</span>
             <select id="languageSelect" onchange="changeLanguage()">
                 <option value="html">HTML</option>
                 <option value="css">CSS</option>
                 <option value="javascript">JavaScript</option>
                 <option value="python">Python</option>
-                <option value="text">Text</option>
+                <option value="json">JSON</option>
+                <option value="text">Plain Text</option>
             </select>
         </div>
 
         <div id="editor"></div>
 
-        <div class="actionbar">
-
-            <div class="action-group">
-                <button onclick="saveFile()">SAVE</button>
-                <button onclick="createFile()">+ NEW FILE</button>
-                <button onclick="downloadFile()">DOWNLOAD</button>
-            </div>
-
-            <div class="action-group">
-                <button class="preview-button" onclick="openPreview()">
-                    ▶ LIVE PREVIEW
-                </button>
-            </div>
-
+        <div class="bottom-bar">
+            <button onclick="saveFile()">SAVE</button>
+            <button onclick="createFile()">+ NEW FILE</button>
+            <button onclick="downloadFile()">DOWNLOAD</button>
+            <button id="runBtn" onclick="runProject()">▶ RUN</button>
         </div>
-
-        <footer>
-            <span>OCS DEVELOPMENT ENVIRONMENT</span>
-            <span id="languageStatus">HTML</span>
-        </footer>
-
     </section>
+
 </div>
 
-<div id="message"></div>
-
 <script>
-/* CONFIGURATION */
-
 const SUPABASE_URL =
 "https://bbrunqaiqyerepdevnph.supabase.co";
 
 const SUPABASE_KEY =
 "sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
 
-const db = window.supabase.createClient(
+const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
 
-/* STATE */
-
-const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const projectId = params.get("project");
 
 let user = null;
-let projectId = new URLSearchParams(location.search).get("project");
-let projectName = "Local Workspace";
+let project = null;
 let files = [];
-let activeId = null;
-let editor = null;
-let saveTimer = null;
+let activeFile = "";
 let saving = false;
 let saveAgain = false;
+let autoSaveTimer = null;
 
-const starterFiles = [
-{
-    name:"index.html",
-    content:`<!DOCTYPE html>
+const editor = ace.edit("editor");
+
+editor.setTheme("ace/theme/monokai");
+editor.session.setMode("ace/mode/html");
+editor.setOptions({
+    fontSize:"14px",
+    showPrintMargin:false,
+    useSoftTabs:true,
+    tabSize:4,
+    wrap:true,
+    enableBasicAutocompletion:true,
+    enableLiveAutocompletion:true
+});
+
+function status(message){
+    document.getElementById("status").textContent = message;
+}
+
+function notify(message){
+    status(message);
+}
+
+function goProjects(){
+    location.href = "projects.html";
+}
+
+function localStorageKey(){
+    return "ocs_editor_" + user.id;
+}
+
+function starterFiles(){
+    return [
+        {
+            name:"index.html",
+            content:`<!DOCTYPE html>
 <html>
 <head>
     <title>My OCS Project</title>
 </head>
 <body>
-    <h1>Welcome to OCS NETWORK!</h1>
-    <p>Build something great.</p>
+    <h1>Welcome to OCS NETWORK</h1>
+    <p>Created with OCS Code Editor.</p>
 </body>
 </html>`
-},
-{
-    name:"style.css",
-    content:`body {
+        },
+        {
+            name:"style.css",
+            content:`body {
     background: #111;
     color: white;
-    font-family: Arial;
+    font-family: Arial, sans-serif;
     text-align: center;
     padding: 40px;
 }`
-},
-{
-    name:"script.js",
-    content:`console.log("OCS NETWORK is running!");`
-},
-{
-    name:"main.py",
-    content:`print("Hello from OCS NETWORK!")`
-}
-];
-
-function notify(text){
-    const box=$("message");
-    box.textContent=text;
-    box.style.display="block";
-    clearTimeout(box.timer);
-    box.timer=setTimeout(()=>box.style.display="none",2500);
-}
-
-function setStatus(text){
-    $("status").textContent=text;
-}
-
-function escapeHTML(value){
-    return String(value).replace(/[&<>"']/g,c=>({
-        "&":"&amp;",
-        "<":"&lt;",
-        ">":"&gt;",
-        '"':"&quot;",
-        "'":"&#039;"
-    })[c]);
-}
-
-/* ACE EDITOR */
-
-function setupEditor(){
-    editor=ace.edit("editor");
-    editor.setTheme("ace/theme/tomorrow_night");
-
-    editor.setOptions({
-        fontSize:"14px",
-        showPrintMargin:false,
-        wrap:true,
-        tabSize:4,
-        useSoftTabs:true
-    });
-
-    editor.session.on("change",()=>{
-        const file=getActiveFile();
-        if(!file)return;
-
-        file.content=editor.getValue();
-
-        if(projectId){
-            setStatus("UNSAVED");
-            clearTimeout(saveTimer);
-            saveTimer=setTimeout(saveFile,1200);
-        }else{
-            saveLocal();
-            setStatus("SAVED LOCALLY");
+        },
+        {
+            name:"script.js",
+            content:`console.log("OCS project is running!");`
+        },
+        {
+            name:"main.py",
+            content:`print("Hello from OCS NETWORK")`
         }
-    });
+    ];
 }
 
-function getActiveFile(){
-    return files.find(f=>f.id===activeId);
-}
+function getMode(filename){
+    const ext = filename.split(".").pop().toLowerCase();
 
-function getMode(name){
-    const ext=name.split(".").pop().toLowerCase();
-
-    return ({
+    const modes = {
         html:"ace/mode/html",
-        htm:"ace/mode/html",
         css:"ace/mode/css",
         js:"ace/mode/javascript",
+        javascript:"ace/mode/javascript",
         py:"ace/mode/python",
+        python:"ace/mode/python",
+        json:"ace/mode/json",
         txt:"ace/mode/text"
-    })[ext]||"ace/mode/text";
+    };
+
+    return modes[ext] || "ace/mode/text";
 }
 
-function getLanguage(name){
-    const ext=name.split(".").pop().toLowerCase();
-
-    return ({
-        html:"html",
-        htm:"html",
-        css:"css",
-        js:"javascript",
-        py:"python",
-        txt:"text"
-    })[ext]||"text";
-}
-
-/* STARTUP */
-
-async function start(){
-    setupEditor();
-
-    const {data,error}=await db.auth.getSession();
-
-    if(error||!data.session){
-        location.replace("index.html");
-        return;
-    }
-
-    user=data.session.user;
-
-    if(projectId){
-        await loadProject();
-    }else{
-        loadLocal();
-    }
-}
-
-db.auth.onAuthStateChange((event,session)=>{
-    if(event==="SIGNED_OUT"||!session){
-        location.replace("index.html");
-    }
-});
-
-/* PROJECT LOADING */
-
-async function loadProject(){
-    setStatus("LOADING");
-
-    const {data:project,error}=await db
-        .from("projects")
-        .select("*")
-        .eq("id",projectId)
-        .eq("owner_id",user.id)
-        .single();
-
-    if(error||!project){
-        alert("Project not found or access denied.");
-        location.href="projects.html";
-        return;
-    }
-
-    projectName=project.name;
-    $("projectName").textContent=projectName;
-
-    const {data,error:fileError}=await db
-        .from("project_files")
-        .select("*")
-        .eq("project_id",projectId)
-        .eq("owner_id",user.id)
-        .order("file_name");
-
-    if(fileError){
-        alert("Could not load files: "+fileError.message);
-        return;
-    }
-
-    files=(data||[]).map(f=>({
-        id:f.id,
-        name:f.file_name,
-        content:f.content||""
-    }));
-
-    if(!files.length){
-        for(const f of starterFiles){
-            const {data,error}=await db
-                .from("project_files")
-                .insert({
-                    project_id:projectId,
-                    owner_id:user.id,
-                    file_name:f.name,
-                    content:f.content
-                })
-                .select()
-                .single();
-
-            if(error){
-                alert(error.message);
-                return;
-            }
-
-            files.push({
-                id:data.id,
-                name:data.file_name,
-                content:data.content
-            });
-        }
-    }
-
-    setStatus("CONNECTED");
-    openFirst();
-}
-
-/* LOCAL WORKSPACE */
-
-function loadLocal(){
-    $("projectName").textContent="Local Workspace";
-
-    try{
-        files=JSON.parse(
-            localStorage.getItem("ocs_editor_"+user.id)||"[]"
-        );
-    }catch(e){
-        files=[];
-    }
-
-    if(!files.length){
-        files=starterFiles.map((f,i)=>({
-            id:"local_"+i,
-            name:f.name,
-            content:f.content
-        }));
-        saveLocal();
-    }
-
-    setStatus("LOCAL MODE");
-    openFirst();
-}
-
-function saveLocal(){
-    localStorage.setItem(
-        "ocs_editor_"+user.id,
-        JSON.stringify(files)
-    );
-}
-
-/* FILE DISPLAY */
-
-function openFirst(){
-    if(files.length)openFile(files[0].id);
-    else renderFiles();
+function getFile(filename){
+    return files.find(f => f.name === filename);
 }
 
 function renderFiles(){
-    $("fileList").innerHTML=files.map(f=>`
-        <div class="file-item ${f.id===activeId?"active":""}"
-             onclick="openFile('${f.id}')">
-            ${escapeHTML(f.name)}
-        </div>
-    `).join("");
+    const list = document.getElementById("fileList");
+    const tabs = document.getElementById("tabs");
 
-    $("tabs").innerHTML=files.map(f=>`
-        <div class="tab ${f.id===activeId?"active":""}"
-             onclick="openFile('${f.id}')">
-            ${escapeHTML(f.name)}
-        </div>
-    `).join("");
+    list.innerHTML = "";
+    tabs.innerHTML = "";
+
+    files.forEach(file => {
+        const item = document.createElement("div");
+        item.className =
+            "file-item" + (file.name === activeFile ? " active" : "");
+        item.textContent = "📄 " + file.name;
+        item.onclick = () => openFile(file.name);
+        list.appendChild(item);
+
+        const tab = document.createElement("div");
+        tab.className =
+            "tab" + (file.name === activeFile ? " active" : "");
+        tab.textContent = file.name;
+        tab.onclick = () => openFile(file.name);
+        tabs.appendChild(tab);
+    });
+
+    document.getElementById("currentFile").textContent =
+        activeFile || "No file selected";
 }
 
-function openFile(id){
-    const file=files.find(f=>f.id===id);
-    if(!file)return;
+function openFile(filename){
+    const file = getFile(filename);
+    if(!file) return;
 
-    activeId=id;
+    activeFile = filename;
 
-    editor.setValue(file.content,-1);
-    editor.session.setMode(getMode(file.name));
+    editor.setValue(file.content || "", -1);
+    editor.session.setMode(getMode(filename));
 
-    const language=getLanguage(file.name);
+    const select = document.getElementById("languageSelect");
+    const mode = getMode(filename);
 
-    $("activeFile").textContent=file.name;
-    $("languageSelect").value=language;
-    $("languageStatus").textContent=language.toUpperCase();
+    const languageMap = {
+        "ace/mode/html":"html",
+        "ace/mode/css":"css",
+        "ace/mode/javascript":"javascript",
+        "ace/mode/python":"python",
+        "ace/mode/json":"json",
+        "ace/mode/text":"text"
+    };
+
+    select.value = languageMap[mode] || "text";
 
     renderFiles();
 }
 
-/* SAVE */
-
-async function saveFile(){
-    const file=getActiveFile();
-    if(!file||!user)return;
-
-    file.content=editor.getValue();
-
-    if(!projectId){
-        saveLocal();
-        setStatus("SAVED LOCALLY");
-        notify("Workspace saved locally.");
-        return;
-    }
-
-    if(saving){
-        saveAgain=true;
-        return;
-    }
-
-    saving=true;
-    $("saveButton").disabled=true;
-    setStatus("SAVING");
-
-    let result;
-
-    if(String(file.id).startsWith("local_")){
-        result=await db
-            .from("project_files")
-            .insert({
-                project_id:projectId,
-                owner_id:user.id,
-                file_name:file.name,
-                content:file.content
-            })
-            .select()
-            .single();
-
-        if(!result.error){
-            file.id=result.data.id;
-            renderFiles();
-        }
-    }else{
-        result=await db
-            .from("project_files")
-            .update({
-                file_name:file.name,
-                content:file.content,
-                updated_at:new Date().toISOString()
-            })
-            .eq("id",file.id)
-            .eq("owner_id",user.id);
-    }
-
-    saving=false;
-    $("saveButton").disabled=false;
-
-    if(result.error){
-        setStatus("SAVE FAILED");
-        notify("Save failed: "+result.error.message);
-    }else{
-        setStatus("SAVED");
-        notify("Project file saved successfully.");
-    }
-
-    if(saveAgain){
-        saveAgain=false;
-        saveFile();
+function updateActiveContent(){
+    const file = getFile(activeFile);
+    if(file){
+        file.content = editor.getValue();
     }
 }
 
-/* CREATE FILE */
+editor.session.on("change", () => {
+    updateActiveContent();
+    clearTimeout(autoSaveTimer);
+
+    autoSaveTimer = setTimeout(() => {
+        saveFile(true);
+    }, 1800);
+});
+
+async function loadEditor(){
+    try{
+        const {data,error} = await supabaseClient.auth.getSession();
+
+        if(error) throw error;
+
+        if(!data.session){
+            location.href = "index.html";
+            return;
+        }
+
+        user = data.session.user;
+
+        if(projectId){
+            await loadProject();
+        }else{
+            const saved = localStorage.getItem(localStorageKey());
+
+            if(saved){
+                const parsed = JSON.parse(saved);
+                files = Array.isArray(parsed)
+                    ? parsed
+                    : parsed.files || [];
+            }
+
+            if(!files.length){
+                files = starterFiles();
+            }
+
+            status("Local workspace ready.");
+        }
+
+        activeFile = files[0]?.name || "";
+
+        if(activeFile){
+            openFile(activeFile);
+        }else{
+            files = starterFiles();
+            activeFile = files[0].name;
+            openFile(activeFile);
+        }
+
+        renderFiles();
+
+    }catch(error){
+        console.error(error);
+        status("Editor error: " + error.message);
+    }
+}
+
+async function loadProject(){
+    const {data:projectData,error:projectError} =
+        await supabaseClient
+            .from("projects")
+            .select("*")
+            .eq("id",projectId)
+            .eq("owner_id",user.id)
+            .single();
+
+    if(projectError) throw projectError;
+
+    project = projectData;
+
+    const {data:fileData,error:fileError} =
+        await supabaseClient
+            .from("project_files")
+            .select("*")
+            .eq("project_id",projectId)
+            .eq("owner_id",user.id);
+
+    if(fileError) throw fileError;
+
+    files = (fileData || []).map(f => ({
+        id:f.id,
+        name:f.file_name,
+        content:f.content || ""
+    }));
+
+    if(!files.length){
+        files = starterFiles();
+
+        for(const file of files){
+            const {data,error} = await supabaseClient
+                .from("project_files")
+                .insert({
+                    project_id:projectId,
+                    owner_id:user.id,
+                    file_name:file.name,
+                    content:file.content
+                })
+                .select()
+                .single();
+
+            if(error) throw error;
+            file.id = data.id;
+        }
+    }
+
+    status("Project loaded: " + project.name);
+}
+
+async function saveFile(silent=false){
+    if(!user) return false;
+
+    updateActiveContent();
+
+    if(saving){
+        saveAgain = true;
+        return false;
+    }
+
+    saving = true;
+    let success = false;
+
+    try{
+        if(projectId){
+            for(const file of files){
+                if(file.id){
+                    const {error} = await supabaseClient
+                        .from("project_files")
+                        .update({
+                            file_name:file.name,
+                            content:file.content,
+                            updated_at:new Date().toISOString()
+                        })
+                        .eq("id",file.id)
+                        .eq("owner_id",user.id);
+
+                    if(error) throw error;
+
+                }else{
+                    const {data,error} = await supabaseClient
+                        .from("project_files")
+                        .insert({
+                            project_id:projectId,
+                            owner_id:user.id,
+                            file_name:file.name,
+                            content:file.content
+                        })
+                        .select()
+                        .single();
+
+                    if(error) throw error;
+                    file.id = data.id;
+                }
+            }
+        }else{
+            localStorage.setItem(
+                localStorageKey(),
+                JSON.stringify(files)
+            );
+        }
+
+        success = true;
+        if(!silent) status("Saved successfully.");
+
+    }catch(error){
+        console.error(error);
+        status("Save failed: " + error.message);
+    }finally{
+        saving = false;
+    }
+
+    if(saveAgain){
+        saveAgain = false;
+        return await saveFile(silent);
+    }
+
+    return success;
+}
 
 async function createFile(){
-    const answer=prompt("Enter new filename:");
-    if(!answer)return;
+    const name = prompt("Enter the new file name:");
 
-    const name=answer.trim();
+    if(!name) return;
 
-    if(!/^[a-zA-Z0-9_.-]+$/.test(name)){
-        notify("Invalid filename.");
+    if(files.some(f => f.name.toLowerCase() === name.toLowerCase())){
+        alert("A file with that name already exists.");
         return;
     }
 
-    if(files.some(f=>f.name.toLowerCase()===name.toLowerCase())){
-        notify("File already exists.");
+    if(!/^[a-zA-Z0-9._-]+$/.test(name)){
+        alert("Use letters, numbers, dots, underscores or hyphens.");
         return;
     }
 
-    if(projectId)await saveFile();
+    await saveFile(true);
 
-    const file={name,content:""};
+    const file = {
+        name:name,
+        content:""
+    };
+
+    files.push(file);
 
     if(projectId){
-        const {data,error}=await db
+        const {data,error} = await supabaseClient
             .from("project_files")
             .insert({
                 project_id:projectId,
@@ -795,209 +504,158 @@ async function createFile(){
             .single();
 
         if(error){
-            notify(error.message);
+            files.pop();
+            alert(error.message);
             return;
         }
 
-        file.id=data.id;
-    }else{
-        file.id="local_"+Date.now();
+        file.id = data.id;
     }
 
-    files.push(file);
-
-    if(!projectId)saveLocal();
-
-    openFile(file.id);
-    notify("New file created.");
+    openFile(name);
+    await saveFile(true);
+    status("File created: " + name);
 }
-
-/* RENAME */
 
 async function renameFile(){
-    const file=getActiveFile();
-    if(!file)return;
+    if(!activeFile) return;
 
-    const answer=prompt("Enter new filename:",file.name);
-    if(!answer)return;
+    const newName = prompt("Enter the new file name:",activeFile);
 
-    const name=answer.trim();
+    if(!newName || newName === activeFile) return;
 
-    if(!/^[a-zA-Z0-9_.-]+$/.test(name)){
-        notify("Invalid filename.");
+    if(!/^[a-zA-Z0-9._-]+$/.test(newName)){
+        alert("Invalid file name.");
         return;
     }
 
-    if(files.some(f=>f.id!==file.id&&f.name.toLowerCase()===name.toLowerCase())){
-        notify("Filename already exists.");
+    if(files.some(f => f.name.toLowerCase() === newName.toLowerCase())){
+        alert("That file name already exists.");
         return;
     }
 
-    if(projectId){
-        const {error}=await db
-            .from("project_files")
-            .update({
-                file_name:name,
-                updated_at:new Date().toISOString()
-            })
-            .eq("id",file.id)
-            .eq("owner_id",user.id);
+    updateActiveContent();
 
-        if(error){
-            notify(error.message);
-            return;
-        }
+    const file = getFile(activeFile);
+    const oldName = activeFile;
+
+    file.name = newName;
+    activeFile = newName;
+
+    const saved = await saveFile();
+
+    if(!saved){
+        file.name = oldName;
+        activeFile = oldName;
+        renderFiles();
+        return;
     }
 
-    file.name=name;
-
-    if(!projectId)saveLocal();
-
-    openFile(file.id);
-    notify("File renamed.");
+    openFile(newName);
+    status("File renamed.");
 }
 
-/* DELETE */
-
 async function deleteFile(){
-    const file=getActiveFile();
-    if(!file)return;
+    if(!activeFile) return;
 
-    if(files.length===1){
-        notify("At least one file must remain.");
+    if(files.length <= 1){
+        alert("You must keep at least one file.");
         return;
     }
 
-    if(!confirm("Permanently delete "+file.name+"?"))return;
+    if(!confirm("Delete " + activeFile + "?")) return;
 
-    if(projectId){
-        const {error}=await db
+    const file = getFile(activeFile);
+
+    if(projectId && file.id){
+        const {error} = await supabaseClient
             .from("project_files")
             .delete()
             .eq("id",file.id)
             .eq("owner_id",user.id);
 
         if(error){
-            notify(error.message);
+            alert(error.message);
             return;
         }
     }
 
-    files=files.filter(f=>f.id!==file.id);
+    files = files.filter(f => f.name !== activeFile);
+    activeFile = files[0].name;
 
-    if(!projectId)saveLocal();
-
-    openFile(files[0].id);
-    notify("File deleted.");
+    openFile(activeFile);
+    await saveFile(true);
+    status("File deleted.");
 }
-
-/* CHANGE LANGUAGE */
-
-async function changeLanguage(){
-    const file=getActiveFile();
-    if(!file)return;
-
-    const language=$("languageSelect").value;
-
-    const extensions={
-        html:"html",
-        css:"css",
-        javascript:"js",
-        python:"py",
-        text:"txt"
-    };
-
-    const parts=file.name.split(".");
-    const base=parts.length>1
-        ?parts.slice(0,-1).join(".")
-        :file.name;
-
-    const newName=base+"."+extensions[language];
-
-    if(files.some(f=>f.id!==file.id&&f.name.toLowerCase()===newName.toLowerCase())){
-        notify("That filename already exists.");
-        return;
-    }
-
-    if(projectId){
-        const {error}=await db
-            .from("project_files")
-            .update({
-                file_name:newName,
-                updated_at:new Date().toISOString()
-            })
-            .eq("id",file.id)
-            .eq("owner_id",user.id);
-
-        if(error){
-            notify(error.message);
-            return;
-        }
-    }
-
-    file.name=newName;
-
-    if(!projectId)saveLocal();
-
-    openFile(file.id);
-    notify("Language updated.");
-}
-
-/* DOWNLOAD */
 
 function downloadFile(){
-    const file=getActiveFile();
-    if(!file)return;
+    updateActiveContent();
 
-    const blob=new Blob(
-        [editor.getValue()],
-        {type:"text/plain;charset=utf-8"}
-    );
+    const file = getFile(activeFile);
+    if(!file) return;
 
-    const url=URL.createObjectURL(blob);
-    const link=document.createElement("a");
+    const blob = new Blob([file.content],{
+        type:"text/plain;charset=utf-8"
+    });
 
-    link.href=url;
-    link.download=file.name;
-    document.body.appendChild(link);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = file.name;
     link.click();
-    link.remove();
 
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-    notify("Download started.");
+    URL.revokeObjectURL(url);
+    status("Download started.");
 }
 
-/* LIVE PREVIEW */
+function changeLanguage(){
+    const language =
+        document.getElementById("languageSelect").value;
 
-async function openPreview(){
-    if(!files.some(f=>f.name.toLowerCase()==="index.html")){
-        notify("Create an index.html file first.");
+    const modes = {
+        html:"ace/mode/html",
+        css:"ace/mode/css",
+        javascript:"ace/mode/javascript",
+        python:"ace/mode/python",
+        json:"ace/mode/json",
+        text:"ace/mode/text"
+    };
+
+    editor.session.setMode(modes[language]);
+    updateActiveContent();
+    status("Editor language changed.");
+}
+
+async function runProject(){
+    updateActiveContent();
+
+    const htmlFile = files.find(
+        f => f.name.toLowerCase() === "index.html"
+    );
+
+    if(!htmlFile){
+        alert("Create an index.html file before running your project.");
         return;
     }
 
-    await saveFile();
+    const saved = await saveFile();
+
+    if(!saved){
+        alert("Your code could not be saved. Please try again.");
+        return;
+    }
 
     if(projectId){
-        window.open(
-            "preview.html?project="+encodeURIComponent(projectId),
-            "_blank"
-        );
+        location.href =
+            "preview.html?project=" + encodeURIComponent(projectId);
     }else{
-        window.open("preview.html?local=1","_blank");
+        location.href = "preview.html?local=1";
     }
 }
 
-/* NAVIGATION */
-
-async function goProjects(){
-    if(projectId)await saveFile();
-    location.href="projects.html";
-}
-
-/* START */
-
-start();
-
+loadEditor();
 </script>
+
 </body>
 </html>
