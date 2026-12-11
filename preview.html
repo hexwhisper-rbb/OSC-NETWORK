@@ -3,21 +3,114 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OCS NETWORK | Live Preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCS Live Preview</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#080808;color:white;font-family:Arial;height:100vh;display:flex;flex-direction:column}
-header{height:60px;background:#111;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px}
-.brand{font-weight:900;font-size:14px;letter-spacing:1px}
-.brand span{color:#888}
-.actions{display:flex;gap:7px}
-button{background:#222;color:white;border:1px solid #444;border-radius:5px;padding:10px 13px;font-size:11px;cursor:pointer}
-#page{flex:1;width:100%;border:0;background:white}
-#message{padding:15px;color:#aaa;font-size:12px}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #080808;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    min-height: 65px;
+    padding: 12px 15px;
+    background: #111;
+    border-bottom: 1px solid #292929;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.brand span {
+    color: #aaa;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+}
+
+button {
+    border: 1px solid #444;
+    background: #1b1b1b;
+    color: white;
+    padding: 10px 13px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    background: #333;
+}
+
+#refreshBtn {
+    background: white;
+    color: black;
+    border-color: white;
+}
+
+.status {
+    padding: 9px 15px;
+    background: #101010;
+    color: #aaa;
+    font-size: 12px;
+    border-bottom: 1px solid #222;
+}
+
+main {
+    flex: 1;
+    min-height: 0;
+    background: white;
+}
+
+iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 75vh;
+    border: none;
+    display: block;
+    background: white;
+}
+
+#message {
+    color: #aaa;
+    text-align: center;
+    padding: 30px 15px;
+    line-height: 1.7;
+}
+
+@media(max-width: 420px) {
+    .brand {
+        font-size: 14px;
+    }
+
+    button {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+}
 </style>
 </head>
 
@@ -27,145 +120,197 @@ button{background:#222;color:white;border:1px solid #444;border-radius:5px;paddi
     <div class="brand">OCS <span>LIVE PREVIEW</span></div>
 
     <div class="actions">
-        <button onclick="location.reload()">↻ Refresh</button>
-        <button onclick="window.close()">Close</button>
+        <button onclick="goBack()">← EDITOR</button>
+        <button id="refreshBtn" onclick="loadPreview()">↻ REFRESH</button>
     </div>
 </header>
 
-<div id="message">Loading preview...</div>
+<div class="status" id="status">
+    Preparing preview...
+</div>
 
-<iframe
-    id="page"
-    title="Website preview"
-    sandbox="allow-scripts"
-    style="display:none"
-></iframe>
+<main id="previewArea">
+    <div id="message">Loading your workspace...</div>
+</main>
 
 <script>
-const SUPABASE_URL="https://bbrunqaiqyerepdevnph.supabase.co";
-const SUPABASE_KEY="sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
+const SUPABASE_URL = "https://bbrunqaiqyerepdevnph.supabase.co";
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_KEY =
+"sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
 
-const params=new URLSearchParams(location.search);
-const projectId=params.get("project");
-const localMode=params.get("local")==="1";
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
-function showMessage(text){
-    document.getElementById("message").textContent=text;
+const params = new URLSearchParams(location.search);
+const projectId = params.get("project");
+const localMode = params.get("local") === "1";
+
+const statusBox = document.getElementById("status");
+const previewArea = document.getElementById("previewArea");
+
+let currentFiles = [];
+
+function setStatus(message) {
+    statusBox.textContent = message;
 }
 
-function buildPage(files){
-    const find=name=>files.find(f=>f.name.toLowerCase()===name);
-
-    const htmlFile=find("index.html");
-    const cssFile=find("style.css");
-    const jsFile=find("script.js");
-
-    let html=htmlFile
-        ?htmlFile.content
-        :"<!DOCTYPE html><html><body><h1>Welcome to OCS NETWORK</h1></body></html>";
-
-    const css=cssFile?cssFile.content:"";
-    const js=jsFile?jsFile.content:"";
-
-    const style="<style>"+css+"</style>";
-    const script="<script>"+js.replace(/<\/script/gi,"<\\/script")+"</scr"+"ipt>";
-
-    if(html.includes("</head>")){
-        html=html.replace("</head>",style+"</head>");
-    }else{
-        html=style+html;
-    }
-
-    if(html.includes("</body>")){
-        html=html.replace("</body>",script+"</body>");
-    }else{
-        html+=script;
-    }
-
-    return html;
+function showMessage(message) {
+    previewArea.innerHTML =
+        '<div id="message">' + message + '</div>';
 }
 
-async function start(){
-    let files=[];
+function goBack() {
+    if (projectId) {
+        location.href =
+            "editor.html?project=" + encodeURIComponent(projectId);
+    } else {
+        location.href = "editor.html";
+    }
+}
 
-    if(localMode){
-        const {data,error}=await db.auth.getSession();
+async function loadPreview() {
+    setStatus("Loading workspace...");
+    showMessage("Loading your files...");
 
-        if(error||!data.session){
-            showMessage("Please sign in first.");
-            return;
+    try {
+        if (localMode) {
+            await loadLocalFiles();
+        } else if (projectId) {
+            await loadCloudFiles();
+        } else {
+            throw new Error("No project or local workspace was specified.");
         }
 
-        try{
-            files=JSON.parse(
-                localStorage.getItem("ocs_editor_"+data.session.user.id)||"[]"
-            );
-        }catch(e){
-            files=[];
-        }
+        renderPreview();
 
-    }else if(projectId){
-        const {data:sessionData,error:authError}=await db.auth.getSession();
+    } catch (error) {
+        console.error(error);
+        setStatus("Preview could not be loaded.");
+        showMessage(error.message);
+    }
+}
 
-        if(authError||!sessionData.session){
-            showMessage("Please sign in first.");
-            return;
-        }
+async function loadCloudFiles() {
+    const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
 
-        const user=sessionData.session.user;
+    if (sessionError) throw sessionError;
 
-        const {data:project,error:projectError}=await db
+    const session = sessionData.session;
+
+    if (!session) {
+        location.href = "index.html";
+        return;
+    }
+
+    const { data: project, error: projectError } =
+        await supabaseClient
             .from("projects")
-            .select("id,name")
-            .eq("id",projectId)
-            .eq("owner_id",user.id)
+            .select("id,name,owner_id")
+            .eq("id", projectId)
+            .eq("owner_id", session.user.id)
             .single();
 
-        if(projectError||!project){
-            showMessage("Project unavailable or access denied.");
-            return;
-        }
+    if (projectError) throw projectError;
 
-        document.title=project.name+" | OCS Preview";
-
-        const {data,error}=await db
+    const { data: files, error: filesError } =
+        await supabaseClient
             .from("project_files")
             .select("file_name,content")
-            .eq("project_id",projectId)
-            .eq("owner_id",user.id);
+            .eq("project_id", projectId)
+            .eq("owner_id", session.user.id);
 
-        if(error){
-            showMessage("Could not load files: "+error.message);
-            return;
-        }
+    if (filesError) throw filesError;
 
-        files=(data||[]).map(f=>({
-            name:f.file_name,
-            content:f.content||""
-        }));
+    currentFiles = files || [];
 
-    }else{
-        showMessage("No project was selected.");
-        return;
-    }
-
-    if(!files.length){
-        showMessage("This project has no files yet.");
-        return;
-    }
-
-    const html=buildPage(files);
-
-    document.getElementById("message").style.display="none";
-
-    const frame=document.getElementById("page");
-    frame.style.display="block";
-    frame.srcdoc=html;
+    setStatus("Project: " + project.name);
 }
 
-start();
+async function loadLocalFiles() {
+    const { data, error } =
+        await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+        location.href = "index.html";
+        return;
+    }
+
+    const storageKey = "ocs_editor_" + data.session.user.id;
+
+    const saved = localStorage.getItem(storageKey);
+
+    if (!saved) {
+        throw new Error("No saved local workspace was found.");
+    }
+
+    const parsed = JSON.parse(saved);
+
+    if (Array.isArray(parsed)) {
+        currentFiles = parsed;
+    } else if (Array.isArray(parsed.files)) {
+        currentFiles = parsed.files;
+    } else {
+        throw new Error("The saved workspace format is not supported.");
+    }
+
+    setStatus("Local workspace preview");
+}
+
+function getFile(name) {
+    return currentFiles.find(file =>
+        file.name?.toLowerCase() === name.toLowerCase() ||
+        file.file_name?.toLowerCase() === name.toLowerCase()
+    )?.content || "";
+}
+
+function renderPreview() {
+    const html = getFile("index.html");
+    const css = getFile("style.css");
+    const js = getFile("script.js");
+
+    if (!html.trim()) {
+        throw new Error("Your project needs an index.html file with HTML code.");
+    }
+
+    let output = html;
+
+    const styleTag = "<style>\n" + css + "\n</style>";
+
+    if (/<\/head>/i.test(output)) {
+        output = output.replace(/<\/head>/i, styleTag + "\n</head>");
+    } else {
+        output = styleTag + output;
+    }
+
+    const safeJS = js.replace(/<\/script/gi, "<\\/script");
+    const scriptTag = "<script>\n" + safeJS + "\n</scr" + "ipt>";
+
+    if (/<\/body>/i.test(output)) {
+        output = output.replace(/<\/body>/i, scriptTag + "\n</body>");
+    } else {
+        output += scriptTag;
+    }
+
+    const frame = document.createElement("iframe");
+
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.setAttribute("title", "OCS project preview");
+
+    previewArea.innerHTML = "";
+    previewArea.appendChild(frame);
+
+    frame.srcdoc = output;
+
+    setStatus("Preview ready. Refresh to reload your latest saved code.");
+}
+
+loadPreview();
 </script>
 
 </body>
