@@ -4,872 +4,1182 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#02090c">
 <title>OCS NETWORK | Messages</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+ --bg:#02090c;
+ --panel:#061419;
+ --panel2:#0a2027;
+ --cyan:#00eaff;
+ --green:#00ff9d;
+ --border:rgba(0,234,255,.22);
+ --muted:#7b9ba3;
+ --white:#eaffff;
 }
 
-:root {
-    --bg: #080808;
-    --panel: #111;
-    --panel2: #181818;
-    --border: #292929;
-    --text: #f5f5f5;
-    --muted: #888;
-    --accent: #d9d9d9;
+html,body{
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ background:var(--bg);
+ color:var(--white);
+ font-family:Arial,sans-serif;
 }
 
-html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Arial, sans-serif;
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+
+.app{
+ width:100%;
+ height:100vh;
+ height:100dvh;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+ position:relative;
+ background:
+ radial-gradient(ellipse at 15% 15%,rgba(0,234,255,.09),transparent 38%),
+ radial-gradient(ellipse at 90% 80%,rgba(0,255,157,.06),transparent 35%),
+ #02090c;
 }
 
-button, input, textarea {
-    font: inherit;
+/* CYBER BACKGROUND */
+
+.app:before{
+ content:"OCS NETWORK";
+ position:absolute;
+ top:43%;
+ left:50%;
+ transform:translate(-50%,-50%) rotate(-18deg);
+ font-size:clamp(35px,9vw,85px);
+ font-weight:900;
+ letter-spacing:7px;
+ color:rgba(0,234,255,.035);
+ white-space:nowrap;
+ pointer-events:none;
+ z-index:0;
 }
 
-button {
-    cursor: pointer;
+.app:after{
+ content:"";
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ opacity:.13;
+ background-image:
+ linear-gradient(rgba(0,234,255,.12) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(0,234,255,.12) 1px,transparent 1px);
+ background-size:34px 34px;
+ z-index:0;
 }
 
-.app {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+.header,.main,.status,.bottom-nav{
+ position:relative;
+ z-index:1;
 }
 
-/* TOP HEADER */
+/* HEADER */
 
-.header {
-    height: 62px;
-    min-height: 62px;
-    padding: 0 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #101010;
-    border-bottom: 1px solid var(--border);
+.header{
+ height:60px;
+ min-height:60px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 16px;
+ background:rgba(3,15,19,.96);
+ border-bottom:1px solid var(--border);
+ box-shadow:0 0 18px rgba(0,234,255,.07);
 }
 
-.logo {
-    font-size: 17px;
-    font-weight: 900;
-    letter-spacing: 1px;
+.logo{
+ font-size:17px;
+ font-weight:900;
+ letter-spacing:2px;
+ color:white;
+ text-shadow:0 0 10px rgba(0,234,255,.7);
 }
 
-.logo span {
-    color: #888;
+.logo span{color:var(--cyan)}
+
+.connection{
+ font-size:10px;
+ color:var(--green);
+ letter-spacing:1px;
 }
 
-.header-status {
-    font-size: 11px;
-    color: #aaa;
+/* MAIN */
+
+.main{
+ flex:1;
+ min-height:0;
+ overflow:hidden;
+ position:relative;
 }
 
-/* MAIN CONTENT */
+/* CONTACTS */
 
-.main {
-    flex: 1;
-    min-height: 0;
-    position: relative;
-    overflow: hidden;
+.contacts-screen{
+ height:100%;
+ display:flex;
+ flex-direction:column;
 }
 
-/* CONTACTS SCREEN */
+.contacts-screen.hidden{display:none}
 
-.contacts-screen {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+.heading{padding:19px 16px 13px}
+
+.heading h2{
+ font-size:22px;
+ color:var(--cyan);
+ text-shadow:0 0 12px rgba(0,234,255,.5);
+ margin-bottom:6px;
 }
 
-.section-heading {
-    padding: 18px 16px 12px;
+.heading p{
+ font-size:12px;
+ color:var(--muted);
 }
 
-.section-heading h2 {
-    font-size: 21px;
-    margin-bottom: 5px;
+.search-wrap{padding:0 14px 13px}
+
+.search-wrap input{
+ width:100%;
+ height:44px;
+ background:rgba(5,25,31,.92);
+ border:1px solid var(--border);
+ border-radius:9px;
+ color:white;
+ padding:0 13px;
+ outline:none;
+ box-shadow:inset 0 0 10px rgba(0,234,255,.04);
 }
 
-.section-heading p {
-    color: var(--muted);
-    font-size: 12px;
+.search-wrap input:focus{
+ border-color:var(--cyan);
+ box-shadow:0 0 12px rgba(0,234,255,.15);
 }
 
-.search-wrap {
-    padding: 0 16px 12px;
+.contact-list{
+ flex:1;
+ min-height:0;
+ overflow-y:auto;
+ padding:0 12px 12px;
 }
 
-.search-wrap input {
-    width: 100%;
-    height: 43px;
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 0 13px;
-    color: white;
-    outline: none;
+.contact{
+ width:100%;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:13px 10px;
+ color:white;
+ text-align:left;
+ background:rgba(5,20,25,.75);
+ border:1px solid rgba(0,234,255,.10);
+ border-radius:10px;
+ margin-bottom:8px;
 }
 
-.contact-list {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 0 12px 12px;
+.contact:active{background:#0b2931}
+
+.avatar{
+ width:43px;
+ height:43px;
+ min-width:43px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ font-weight:bold;
+ color:var(--cyan);
+ background:#09232a;
+ border:1px solid rgba(0,234,255,.55);
+ box-shadow:0 0 12px rgba(0,234,255,.12);
 }
 
-.contact {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    padding: 13px 10px;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid #202020;
-    color: white;
-    text-align: left;
+.contact-info{flex:1;min-width:0}
+
+.contact-name{
+ font-size:14px;
+ font-weight:bold;
+ margin-bottom:5px;
 }
 
-.contact:active {
-    background: #1a1a1a;
+.contact-role{
+ font-size:10px;
+ color:var(--green);
+ text-transform:uppercase;
+ letter-spacing:.5px;
 }
 
-.avatar {
-    width: 43px;
-    height: 43px;
-    min-width: 43px;
-    border-radius: 50%;
-    background: #252525;
-    border: 1px solid #444;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 15px;
+.empty{
+ padding:30px 15px;
+ text-align:center;
+ color:var(--muted);
+ font-size:13px;
 }
 
-.contact-info {
-    min-width: 0;
-    flex: 1;
+/* CHAT */
+
+.chat-screen{
+ height:100%;
+ display:none;
+ flex-direction:column;
+ overflow:hidden;
 }
 
-.contact-name {
-    font-size: 14px;
-    font-weight: bold;
-    margin-bottom: 5px;
+.chat-screen.active{display:flex}
+
+.chat-header{
+ height:59px;
+ min-height:59px;
+ display:flex;
+ align-items:center;
+ gap:9px;
+ padding:0 10px;
+ background:rgba(3,17,21,.97);
+ border-bottom:1px solid var(--border);
 }
 
-.contact-role {
-    font-size: 11px;
-    color: var(--muted);
+.back-button,.refresh-button{
+ background:#09232a;
+ color:var(--cyan);
+ border:1px solid var(--border);
+ border-radius:8px;
+ padding:9px 11px;
+ font-size:11px;
 }
 
-.empty {
-    text-align: center;
-    color: var(--muted);
-    padding: 30px 15px;
-    font-size: 13px;
+.chat-person{flex:1;min-width:0}
+
+.chat-person strong{
+ display:block;
+ font-size:14px;
+ color:white;
 }
 
-/* CHAT SCREEN */
-
-.chat-screen {
-    height: 100%;
-    display: none;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.chat-screen.active {
-    display: flex;
-}
-
-.contacts-screen.hidden {
-    display: none;
-}
-
-.chat-header {
-    height: 60px;
-    min-height: 60px;
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 0 12px;
-    background: #101010;
-    border-bottom: 1px solid var(--border);
-}
-
-.back-button {
-    background: transparent;
-    color: white;
-    border: 1px solid #333;
-    border-radius: 8px;
-    padding: 8px 11px;
-    font-size: 12px;
-}
-
-.chat-person {
-    flex: 1;
-    min-width: 0;
-}
-
-.chat-person strong {
-    display: block;
-    font-size: 14px;
-}
-
-.chat-person small {
-    display: block;
-    margin-top: 4px;
-    color: var(--muted);
-    font-size: 10px;
-}
-
-.refresh-button {
-    background: #202020;
-    color: white;
-    border: 1px solid #333;
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 12px;
+.chat-person small{
+ display:block;
+ margin-top:4px;
+ font-size:10px;
+ color:var(--green);
 }
 
 /* MESSAGE HISTORY */
 
-.messages-area {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 15px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
+.messages-area{
+ flex:1;
+ min-height:0;
+ overflow-y:auto;
+ padding:14px 12px;
+ display:flex;
+ flex-direction:column;
+ gap:11px;
+ position:relative;
 }
 
-.message {
-    max-width: 82%;
-    padding: 11px 13px;
-    border-radius: 12px;
-    background: #1b1b1b;
-    border: 1px solid #303030;
-    align-self: flex-start;
-    overflow-wrap: anywhere;
+.message{
+ max-width:84%;
+ align-self:flex-start;
+ padding:11px 13px;
+ background:rgba(6,32,39,.96);
+ border:1px solid rgba(0,234,255,.35);
+ border-radius:12px 12px 12px 3px;
+ box-shadow:0 0 12px rgba(0,234,255,.07);
+ overflow-wrap:anywhere;
 }
 
-.message.mine {
-    align-self: flex-end;
-    background: #e8e8e8;
-    color: #111;
-    border-color: #e8e8e8;
+.message.mine{
+ align-self:flex-end;
+ background:rgba(0,49,44,.95);
+ border-color:rgba(0,255,157,.48);
+ border-radius:12px 12px 3px 12px;
+ box-shadow:0 0 13px rgba(0,255,157,.08);
 }
 
-.message-text {
-    font-size: 14px;
-    line-height: 1.45;
-    white-space: pre-wrap;
+.message-text{
+ font-size:14px;
+ line-height:1.5;
+ white-space:pre-wrap;
+ color:#eaffff;
 }
 
-.message-time {
-    font-size: 9px;
-    opacity: 0.65;
-    margin-top: 6px;
-    text-align: right;
+.message-time{
+ font-size:9px;
+ color:#80a8ad;
+ text-align:right;
+ margin-top:7px;
 }
 
-.chat-empty {
-    margin: auto;
-    text-align: center;
-    color: var(--muted);
-    font-size: 13px;
-    padding: 20px;
+.message.mine .message-time{color:#8de8c4}
+
+.voice-label{
+ font-size:11px;
+ font-weight:bold;
+ color:var(--cyan);
+ margin-bottom:7px;
+}
+
+.message.mine .voice-label{color:var(--green)}
+
+.voice-player{
+ display:block;
+ width:min(235px,65vw);
+ height:38px;
+}
+
+.chat-empty{
+ margin:auto;
+ text-align:center;
+ color:var(--muted);
+ font-size:13px;
+ padding:20px;
+}
+
+/* RECORDING STATUS */
+
+.recording-status{
+ display:none;
+ padding:8px 12px;
+ background:#071c21;
+ color:var(--cyan);
+ font-size:11px;
+ border-top:1px solid var(--border);
+}
+
+.recording-status.show{display:block}
+
+.recording-dot{
+ display:inline-block;
+ width:8px;
+ height:8px;
+ border-radius:50%;
+ background:var(--green);
+ margin-right:7px;
+ box-shadow:0 0 9px var(--green);
+}
+
+/* VOICE PREVIEW */
+
+.voice-preview{
+ display:none;
+ padding:10px 12px;
+ background:#07191e;
+ border-top:1px solid var(--border);
+}
+
+.voice-preview.show{display:block}
+
+.voice-preview audio{
+ width:100%;
+ height:36px;
+}
+
+.preview-actions{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ margin-top:7px;
+}
+
+.preview-actions span{
+ font-size:10px;
+ color:var(--muted);
+}
+
+.preview-actions button{
+ padding:8px 10px;
+ border-radius:7px;
+ border:1px solid var(--border);
+ font-size:10px;
+ font-weight:bold;
+}
+
+.discard-button{
+ background:#142329;
+ color:white;
+}
+
+.send-voice-button{
+ background:var(--cyan);
+ color:#001014;
+ border-color:var(--cyan)!important;
 }
 
 /* MESSAGE COMPOSER */
 
-.composer {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    padding: 10px;
-    padding-bottom: max(10px, env(safe-area-inset-bottom));
-    background: #101010;
-    border-top: 1px solid var(--border);
-    flex-shrink: 0;
+.composer{
+ display:flex;
+ align-items:flex-end;
+ gap:7px;
+ padding:9px;
+ background:rgba(3,17,21,.98);
+ border-top:1px solid var(--border);
+ flex-shrink:0;
 }
 
-.composer textarea {
-    flex: 1;
-    min-width: 0;
-    min-height: 44px;
-    max-height: 110px;
-    resize: none;
-    background: #202020;
-    border: 1px solid #393939;
-    border-radius: 10px;
-    color: white;
-    padding: 12px;
-    outline: none;
-    font-size: 14px;
-    line-height: 1.4;
+.composer textarea{
+ flex:1;
+ min-width:0;
+ min-height:43px;
+ max-height:100px;
+ resize:none;
+ background:#071c22;
+ border:1px solid rgba(0,234,255,.3);
+ border-radius:9px;
+ color:white;
+ padding:12px;
+ font-size:14px;
+ line-height:1.4;
+ outline:none;
 }
 
-.send-button {
-    height: 44px;
-    min-width: 68px;
-    border: 0;
-    border-radius: 10px;
-    background: #eee;
-    color: #111;
-    font-size: 12px;
-    font-weight: 900;
+.composer textarea:focus{
+ border-color:var(--cyan);
+ box-shadow:0 0 10px rgba(0,234,255,.12);
 }
 
-.send-button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+.mic-button{
+ height:43px;
+ width:43px;
+ min-width:43px;
+ border-radius:9px;
+ border:1px solid var(--cyan);
+ background:#08252c;
+ color:var(--cyan);
+ font-size:18px;
+ box-shadow:0 0 10px rgba(0,234,255,.1);
+}
+
+.mic-button.recording{
+ background:var(--cyan);
+ color:#001014;
+ box-shadow:0 0 15px rgba(0,234,255,.5);
+}
+
+.send-button{
+ height:43px;
+ min-width:58px;
+ border:1px solid var(--green);
+ border-radius:9px;
+ background:var(--green);
+ color:#00150d;
+ font-size:11px;
+ font-weight:900;
+}
+
+.send-button:disabled,.mic-button:disabled{
+ opacity:.45;
+ cursor:not-allowed;
 }
 
 /* BOTTOM NAVIGATION */
 
-.bottom-nav {
-    height: 66px;
-    min-height: 66px;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    background: #101010;
-    border-top: 1px solid var(--border);
-    padding-bottom: env(safe-area-inset-bottom);
+.bottom-nav{
+ height:63px;
+ min-height:63px;
+ display:flex;
+ align-items:center;
+ background:rgba(3,15,19,.98);
+ border-top:1px solid var(--border);
+ padding-bottom:env(safe-area-inset-bottom);
+ box-shadow:0 -4px 18px rgba(0,234,255,.05);
 }
 
-.nav-item {
-    flex: 1;
-    height: 100%;
-    background: transparent;
-    border: 0;
-    color: #777;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 5px;
-    text-decoration: none;
-    font-size: 10px;
+.nav-item{
+ flex:1;
+ height:100%;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ gap:5px;
+ text-decoration:none;
+ color:#729097;
+ font-size:9px;
 }
 
-.nav-item .nav-icon {
-    font-size: 19px;
+.nav-icon{font-size:19px}
+
+.nav-item.active{
+ color:var(--cyan);
+ text-shadow:0 0 10px rgba(0,234,255,.55);
 }
 
-.nav-item.active {
-    color: white;
+.status{
+ height:22px;
+ min-height:22px;
+ text-align:center;
+ padding:4px 8px;
+ background:#030f13;
+ color:#64848a;
+ font-size:10px;
+ border-top:1px solid rgba(0,234,255,.1);
 }
 
-.nav-item.active .nav-icon {
-    color: white;
-}
-
-/* STATUS */
-
-.status {
-    font-size: 11px;
-    color: var(--muted);
-    padding: 7px 12px;
-    text-align: center;
-    background: #101010;
-}
-
-@media (min-width: 700px) {
-    .app {
-        max-width: 850px;
-        margin: auto;
-        border-left: 1px solid #222;
-        border-right: 1px solid #222;
-    }
-
-    body {
-        display: flex;
-        justify-content: center;
-        background: #050505;
-    }
+@media(min-width:700px){
+ .app{
+  max-width:850px;
+  margin:auto;
+  border-left:1px solid var(--border);
+  border-right:1px solid var(--border);
+ }
+ body{display:flex;justify-content:center}
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
-    <header class="header">
-        <div class="logo">OCS <span>NETWORK</span></div>
-        <div class="header-status" id="accountStatus">CONNECTING...</div>
-    </header>
+<header class="header">
+ <div class="logo">OCS <span>NETWORK</span></div>
+ <div class="connection" id="connectionStatus">CONNECTING...</div>
+</header>
 
-    <main class="main">
+<main class="main">
 
-        <!-- CONTACTS -->
+<section class="contacts-screen" id="contactsScreen">
+ <div class="heading">
+  <h2>MESSAGES</h2>
+  <p>Secure communication between network members.</p>
+ </div>
 
-        <section class="contacts-screen" id="contactsScreen">
+ <div class="search-wrap">
+  <input id="contactSearch" type="search" placeholder="Search members...">
+ </div>
 
-            <div class="section-heading">
-                <h2>Messages</h2>
-                <p>Connect privately with network members.</p>
-            </div>
+ <div class="contact-list" id="contactList">
+  <div class="empty">Loading members...</div>
+ </div>
+</section>
 
-            <div class="search-wrap">
-                <input
-                    type="search"
-                    id="contactSearch"
-                    placeholder="Search members..."
-                >
-            </div>
+<section class="chat-screen" id="chatScreen">
 
-            <div class="contact-list" id="contactList">
-                <div class="empty">Loading members...</div>
-            </div>
+ <div class="chat-header">
+  <button class="back-button" id="backButton">← BACK</button>
+  <div class="chat-person">
+   <strong id="chatName">Member</strong>
+   <small id="chatRole">OCS NETWORK MEMBER</small>
+  </div>
+  <button class="refresh-button" id="refreshButton">↻</button>
+ </div>
 
-        </section>
+ <div class="messages-area" id="messagesArea">
+  <div class="chat-empty">Select a conversation.</div>
+ </div>
 
-        <!-- CHAT -->
+ <div class="recording-status" id="recordingStatus">
+  <span class="recording-dot"></span>
+  RECORDING: <strong id="recordingTimer">00:00</strong> / 02:00
+ </div>
 
-        <section class="chat-screen" id="chatScreen">
+ <div class="voice-preview" id="voicePreview">
+  <audio id="previewAudio" controls></audio>
+  <div class="preview-actions">
+   <span id="previewDuration">Voice note ready</span>
+   <div style="display:flex;gap:6px">
+    <button class="discard-button" id="discardVoice">DISCARD</button>
+    <button class="send-voice-button" id="sendVoice">SEND VOICE</button>
+   </div>
+  </div>
+ </div>
 
-            <div class="chat-header">
+ <div class="composer">
+  <button class="mic-button" id="micButton" title="Record voice note">🎙</button>
+  <textarea id="messageInput" rows="1" maxlength="3000" placeholder="Write a message..."></textarea>
+  <button class="send-button" id="sendButton">SEND</button>
+ </div>
 
-                <button class="back-button" id="backButton">
-                    ← BACK
-                </button>
+</section>
+</main>
 
-                <div class="chat-person">
-                    <strong id="chatName">Member</strong>
-                    <small id="chatRole">OCS NETWORK MEMBER</small>
-                </div>
+<div class="status" id="statusBar">OCS NETWORK // SECURE MESSAGING</div>
 
-                <button class="refresh-button" id="refreshButton">
-                    ↻
-                </button>
-
-            </div>
-
-            <div class="messages-area" id="messagesArea">
-                <div class="chat-empty">Select a conversation.</div>
-            </div>
-
-            <div class="composer">
-
-                <textarea
-                    id="messageInput"
-                    maxlength="3000"
-                    rows="1"
-                    placeholder="Write a message..."
-                ></textarea>
-
-                <button class="send-button" id="sendButton">
-                    SEND
-                </button>
-
-            </div>
-
-        </section>
-
-    </main>
-
-    <div class="status" id="statusBar">OCS NETWORK MESSAGING</div>
-
-    <!-- BOTTOM NAVIGATION -->
-
-    <nav class="bottom-nav">
-
-        <a class="nav-item" href="dashboard.html">
-            <span class="nav-icon">⌂</span>
-            <span>HOME</span>
-        </a>
-
-        <a class="nav-item" href="members.html">
-            <span class="nav-icon">♙</span>
-            <span>MEMBERS</span>
-        </a>
-
-        <a class="nav-item active" href="messages.html">
-            <span class="nav-icon">✉</span>
-            <span>MESSAGES</span>
-        </a>
-
-        <a class="nav-item" href="editor.html">
-            <span class="nav-icon">⌘</span>
-            <span>EDITOR</span>
-        </a>
-
-    </nav>
+<nav class="bottom-nav">
+ <a class="nav-item" href="dashboard.html">
+  <span class="nav-icon">⌂</span><span>HOME</span>
+ </a>
+ <a class="nav-item" href="members.html">
+  <span class="nav-icon">♙</span><span>MEMBERS</span>
+ </a>
+ <a class="nav-item active" href="messages.html">
+  <span class="nav-icon">✉</span><span>MESSAGES</span>
+ </a>
+ <a class="nav-item" href="editor.html">
+  <span class="nav-icon">⌘</span><span>EDITOR</span>
+ </a>
+</nav>
 
 </div>
 
 <script>
 /* SUPABASE CONFIGURATION */
 
-const SUPABASE_URL = "https://bbrunqaiqyerepdevnph.supabase.co";
+const SUPABASE_URL =
+"https://bbrunqaiqyerepdevnph.supabase.co";
 
 const SUPABASE_KEY =
 "sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
 
+const BUCKET = "message-voice-notes";
+const MAX_RECORDING_SECONDS = 120;
+
 const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
 
 /* APP STATE */
 
 let currentUser = null;
-let selectedMember = null;
 let members = [];
+let selectedMember = null;
+
+let mediaRecorder = null;
+let audioStream = null;
+let audioChunks = [];
+let recordingTimerInterval = null;
+let recordingSeconds = 0;
+let recordingBlob = null;
+let recordingUrl = null;
+let realtimeChannel = null;
 let loadingMessages = false;
 
-/* ELEMENTS */
+/* ELEMENT HELPER */
 
-const contactList = document.getElementById("contactList");
-const contactSearch = document.getElementById("contactSearch");
-const contactsScreen = document.getElementById("contactsScreen");
-const chatScreen = document.getElementById("chatScreen");
-const messagesArea = document.getElementById("messagesArea");
-const messageInput = document.getElementById("messageInput");
-const sendButton = document.getElementById("sendButton");
-const statusBar = document.getElementById("statusBar");
+const $ = id => document.getElementById(id);
 
-/* HELPERS */
-
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function(char) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        }[char];
-    });
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ }[char]));
 }
 
-function showStatus(message) {
-    statusBar.textContent = message;
+function showStatus(message){
+ $("statusBar").textContent = message;
 }
 
-function getInitials(name) {
-    return String(name || "M")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map(word => word[0] || "")
-        .join("")
-        .toUpperCase();
+function initials(name){
+ return String(name || "M")
+ .trim()
+ .split(/\s+/)
+ .slice(0,2)
+ .map(part=>part[0] || "")
+ .join("")
+ .toUpperCase();
+}
+
+function formatTime(seconds){
+ const mins=Math.floor(seconds/60).toString().padStart(2,"0");
+ const secs=Math.floor(seconds%60).toString().padStart(2,"0");
+ return mins+":"+secs;
 }
 
 /* AUTHENTICATION */
 
-async function checkLogin() {
-    const { data, error } =
-        await supabaseClient.auth.getUser();
+async function checkLogin(){
+ const {data,error}=await supabaseClient.auth.getUser();
 
-    if (error || !data.user) {
-        location.href = "index.html";
-        return;
-    }
+ if(error || !data.user){
+  location.href="index.html";
+  return;
+ }
 
-    currentUser = data.user;
+ currentUser=data.user;
+ $("connectionStatus").textContent="● ONLINE";
 
-    document.getElementById("accountStatus").textContent =
-        "CONNECTED";
-
-    await loadMembers();
+ await loadMembers();
 }
 
- /* LOAD MEMBERS */
+/* LOAD MEMBERS */
 
-async function loadMembers() {
-    contactList.innerHTML =
-        '<div class="empty">Loading members...</div>';
+async function loadMembers(){
+ $("contactList").innerHTML=
+ '<div class="empty">Loading members...</div>';
 
-    const { data, error } = await supabaseClient
-        .from("profiles")
-        .select("id, username, display_name, role")
-        .neq("id", currentUser.id)
-        .order("display_name", { ascending: true });
+ const {data,error}=await supabaseClient
+ .from("profiles")
+ .select("id,username,display_name,role")
+ .neq("id",currentUser.id)
+ .order("display_name",{ascending:true});
 
-    if (error) {
-        contactList.innerHTML =
-            '<div class="empty">Could not load members. Check your profiles table permissions.</div>';
+ if(error){
+  $("contactList").innerHTML=
+  '<div class="empty">Could not load members. Check your profiles permissions.</div>';
+  showStatus("MEMBER LIST ERROR");
+  return;
+ }
 
-        showStatus("MEMBER LIST ERROR");
-        return;
-    }
-
-    members = data || [];
-
-    renderMembers(members);
+ members=data || [];
+ renderMembers(members);
 }
 
-/* DISPLAY CONTACTS */
+/* CONTACT LIST */
 
-function renderMembers(list) {
-    if (!list.length) {
-        contactList.innerHTML =
-            '<div class="empty">No other members found.</div>';
-        return;
-    }
+function renderMembers(list){
+ if(!list.length){
+  $("contactList").innerHTML=
+  '<div class="empty">No other members found.</div>';
+  return;
+ }
 
-    contactList.innerHTML = list.map(member => {
-        const name = member.display_name ||
-                     member.username ||
-                     "OCS Member";
+ $("contactList").innerHTML=list.map(member=>{
+  const name=member.display_name || member.username || "OCS Member";
 
-        return `
-            <button class="contact"
-                data-member-id="${escapeHTML(member.id)}">
+  return `
+  <button class="contact" data-id="${escapeHTML(member.id)}">
+   <div class="avatar">${escapeHTML(initials(name))}</div>
+   <div class="contact-info">
+    <div class="contact-name">${escapeHTML(name)}</div>
+    <div class="contact-role">${escapeHTML(member.role || "member")}</div>
+   </div>
+   <span style="color:#00eaff">›</span>
+  </button>`;
+ }).join("");
 
-                <div class="avatar">
-                    ${escapeHTML(getInitials(name))}
-                </div>
-
-                <div class="contact-info">
-                    <div class="contact-name">
-                        ${escapeHTML(name)}
-                    </div>
-
-                    <div class="contact-role">
-                        ${escapeHTML(member.role || "member")}
-                    </div>
-                </div>
-
-                <span>›</span>
-            </button>
-        `;
-    }).join("");
-
-    contactList.querySelectorAll(".contact").forEach(button => {
-        button.addEventListener("click", () => {
-            const member = members.find(
-                item => item.id === button.dataset.memberId
-            );
-
-            if (member) openChat(member);
-        });
-    });
+ document.querySelectorAll(".contact").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const member=members.find(item=>item.id===button.dataset.id);
+   if(member) openChat(member);
+  });
+ });
 }
 
-/* SEARCH CONTACTS */
+/* CONTACT SEARCH */
 
-contactSearch.addEventListener("input", () => {
-    const query = contactSearch.value.toLowerCase().trim();
+$("contactSearch").addEventListener("input",()=>{
+ const query=$("contactSearch").value.toLowerCase().trim();
 
-    const filtered = members.filter(member => {
-        const name = (member.display_name || "").toLowerCase();
-        const username = (member.username || "").toLowerCase();
-        const role = (member.role || "").toLowerCase();
-
-        return name.includes(query) ||
-               username.includes(query) ||
-               role.includes(query);
-    });
-
-    renderMembers(filtered);
+ renderMembers(members.filter(member=>
+  (member.display_name || "").toLowerCase().includes(query) ||
+  (member.username || "").toLowerCase().includes(query) ||
+  (member.role || "").toLowerCase().includes(query)
+ ));
 });
 
 /* OPEN CHAT */
 
-async function openChat(member) {
-    selectedMember = member;
+async function openChat(member){
+ stopRealtime();
+ selectedMember=member;
 
-    const name = member.display_name ||
-                 member.username ||
-                 "OCS Member";
+ $("chatName").textContent=
+ member.display_name || member.username || "OCS Member";
 
-    document.getElementById("chatName").textContent = name;
+ $("chatRole").textContent=
+ member.role || "OCS NETWORK MEMBER";
 
-    document.getElementById("chatRole").textContent =
-        member.role || "OCS NETWORK MEMBER";
+ $("contactsScreen").classList.add("hidden");
+ $("chatScreen").classList.add("active");
 
-    contactsScreen.classList.add("hidden");
-    chatScreen.classList.add("active");
+ $("messageInput").value="";
+ discardRecording();
 
-    messageInput.value = "";
-
-    await loadMessages();
-
-    messageInput.focus();
+ await loadMessages();
+ subscribeToMessages();
 }
 
 /* BACK TO CONTACTS */
 
-document.getElementById("backButton").addEventListener("click", () => {
-    selectedMember = null;
+$("backButton").addEventListener("click",()=>{
+ stopRealtime();
+ selectedMember=null;
+ discardRecording();
 
-    chatScreen.classList.remove("active");
-    contactsScreen.classList.remove("hidden");
-
-    messageInput.value = "";
+ $("chatScreen").classList.remove("active");
+ $("contactsScreen").classList.remove("hidden");
 });
 
-/* LOAD CONVERSATION */
+/* LOAD MESSAGES */
 
-async function loadMessages() {
-    if (!selectedMember || loadingMessages) return;
+async function loadMessages(){
+ if(!selectedMember || loadingMessages)return;
 
-    loadingMessages = true;
+ loadingMessages=true;
 
-    messagesArea.innerHTML =
-        '<div class="chat-empty">Loading conversation...</div>';
+ $("messagesArea").innerHTML=
+ '<div class="chat-empty">Loading conversation...</div>';
 
-    const otherId = selectedMember.id;
+ const otherId=selectedMember.id;
 
-    const filter =
-        `and(sender_id.eq.${currentUser.id},recipient_id.eq.${otherId}),` +
-        `and(sender_id.eq.${otherId},recipient_id.eq.${currentUser.id})`;
+ const filter=
+ `and(sender_id.eq.${currentUser.id},recipient_id.eq.${otherId}),`+
+ `and(sender_id.eq.${otherId},recipient_id.eq.${currentUser.id})`;
 
-    const { data, error } = await supabaseClient
-        .from("messages")
-        .select("id, sender_id, recipient_id, content, created_at")
-        .or(filter)
-        .order("created_at", { ascending: true })
-        .limit(200);
+ const {data,error}=await supabaseClient
+ .from("messages")
+ .select("id,sender_id,recipient_id,content,created_at,message_type,media_path,duration_seconds")
+ .or(filter)
+ .order("created_at",{ascending:true})
+ .limit(200);
 
-    loadingMessages = false;
+ loadingMessages=false;
 
-    if (error) {
-        messagesArea.innerHTML =
-            '<div class="chat-empty">Unable to load messages. Make sure the messages database table and policies have been created.</div>';
+ if(error){
+  $("messagesArea").innerHTML=
+  '<div class="chat-empty">Unable to load messages. Check your messages table and policies.</div>';
+  showStatus("MESSAGE LOADING ERROR");
+  return;
+ }
 
-        showStatus("MESSAGE LOADING ERROR");
-        return;
-    }
-
-    renderMessages(data || []);
+ await renderMessages(data || []);
 }
 
 /* DISPLAY MESSAGES */
 
-function renderMessages(list) {
-    if (!list.length) {
-        messagesArea.innerHTML =
-            '<div class="chat-empty">No messages yet. Start the conversation.</div>';
-        return;
-    }
+async function renderMessages(list){
+ if(!list.length){
+  $("messagesArea").innerHTML=
+  '<div class="chat-empty">No messages yet. Start the conversation.</div>';
+  return;
+ }
 
-    messagesArea.innerHTML = list.map(message => {
-        const mine = message.sender_id === currentUser.id;
+ const rendered=await Promise.all(list.map(async message=>{
+  const mine=message.sender_id===currentUser.id;
 
-        const date = new Date(message.created_at);
+  const date=new Date(message.created_at);
+  const time=date.toLocaleTimeString([],{
+   hour:"2-digit",
+   minute:"2-digit"
+  });
 
-        const time = date.toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit"
-        });
+  let body="";
 
-        return `
-            <div class="message ${mine ? "mine" : ""}">
-                <div class="message-text">
-                    ${escapeHTML(message.content)}
-                </div>
+  if(message.message_type==="voice" && message.media_path){
+   const {data,error}=await supabaseClient.storage
+    .from(BUCKET)
+    .createSignedUrl(message.media_path,3600);
 
-                <div class="message-time">
-                    ${escapeHTML(time)}
-                </div>
-            </div>
-        `;
-    }).join("");
+   if(!error && data?.signedUrl){
+    body=`
+     <div class="voice-label">🎙 VOICE NOTE · ${formatTime(message.duration_seconds || 0)}</div>
+     <audio class="voice-player" controls preload="none" src="${escapeHTML(data.signedUrl)}"></audio>`;
+   }else{
+    body='<div class="message-text">Voice note unavailable.</div>';
+   }
+  }else{
+   body=`<div class="message-text">${escapeHTML(message.content)}</div>`;
+  }
 
-    messagesArea.scrollTop = messagesArea.scrollHeight;
+  return `
+  <div class="message ${mine ? "mine" : ""}">
+   ${body}
+   <div class="message-time">${escapeHTML(time)}</div>
+  </div>`;
+ }));
+
+ $("messagesArea").innerHTML=rendered.join("");
+ $("messagesArea").scrollTop=$("messagesArea").scrollHeight;
 }
 
-/* SEND MESSAGE */
+/* SEND TEXT MESSAGE */
 
-async function sendMessage() {
-    if (!currentUser || !selectedMember) return;
+async function sendMessage(){
+ if(!currentUser || !selectedMember)return;
 
-    const content = messageInput.value.trim();
+ const content=$("messageInput").value.trim();
+ if(!content)return;
 
-    if (!content) {
-        showStatus("TYPE A MESSAGE FIRST");
-        return;
-    }
+ $("sendButton").disabled=true;
+ $("sendButton").textContent="...";
 
-    if (content.length > 3000) {
-        showStatus("MESSAGE IS TOO LONG");
-        return;
-    }
+ const {error}=await supabaseClient.from("messages").insert({
+  sender_id:currentUser.id,
+  recipient_id:selectedMember.id,
+  content:content,
+  message_type:"text",
+  duration_seconds:0
+ });
 
-    sendButton.disabled = true;
-    sendButton.textContent = "SENDING";
+ $("sendButton").disabled=false;
+ $("sendButton").textContent="SEND";
 
-    const { error } = await supabaseClient
-        .from("messages")
-        .insert({
-            sender_id: currentUser.id,
-            recipient_id: selectedMember.id,
-            content: content
-        });
+ if(error){
+  showStatus("MESSAGE FAILED TO SEND");
+  return;
+ }
 
-    sendButton.disabled = false;
-    sendButton.textContent = "SEND";
+ $("messageInput").value="";
+ $("messageInput").style.height="43px";
 
-    if (error) {
-        showStatus("MESSAGE FAILED TO SEND");
-        return;
-    }
-
-    messageInput.value = "";
-    messageInput.style.height = "44px";
-
-    showStatus("MESSAGE SENT");
-
-    await loadMessages();
+ showStatus("MESSAGE SENT");
+ await loadMessages();
 }
 
-/* SEND BUTTON */
+$("sendButton").addEventListener("click",sendMessage);
 
-sendButton.addEventListener("click", sendMessage);
-
-/* ENTER TO SEND */
-
-messageInput.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        sendMessage();
-    }
+$("messageInput").addEventListener("keydown",event=>{
+ if(event.key==="Enter" && !event.shiftKey){
+  event.preventDefault();
+  sendMessage();
+ }
 });
 
-/* TEXTAREA AUTO HEIGHT */
-
-messageInput.addEventListener("input", () => {
-    messageInput.style.height = "44px";
-
-    messageInput.style.height =
-        Math.min(messageInput.scrollHeight, 110) + "px";
+$("messageInput").addEventListener("input",()=>{
+ $("messageInput").style.height="43px";
+ $("messageInput").style.height=
+ Math.min($("messageInput").scrollHeight,100)+"px";
 });
 
-/* REFRESH CONVERSATION */
+/* START VOICE RECORDING */
 
-document.getElementById("refreshButton")
-    .addEventListener("click", loadMessages);
+async function startRecording(){
+ if(!selectedMember){
+  showStatus("OPEN A CONVERSATION FIRST");
+  return;
+ }
 
-/* START APP */
+ if(recordingBlob){
+  showStatus("SEND OR DISCARD THE CURRENT RECORDING FIRST");
+  return;
+ }
+
+ if(!navigator.mediaDevices ||
+    !navigator.mediaDevices.getUserMedia ||
+    !window.MediaRecorder){
+  showStatus("VOICE RECORDING NOT SUPPORTED");
+  return;
+ }
+
+ try{
+  audioStream=await navigator.mediaDevices.getUserMedia({
+   audio:true
+  });
+
+  let options={};
+
+  if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus")){
+   options.mimeType="audio/webm;codecs=opus";
+  }else if(MediaRecorder.isTypeSupported("audio/mp4")){
+   options.mimeType="audio/mp4";
+  }
+     
+  mediaRecorder.start(250);
+
+  $("micButton").classList.add("recording");
+  $("micButton").textContent="■";
+
+  $("recordingStatus").classList.add("show");
+  $("voicePreview").classList.remove("show");
+
+  $("messageInput").disabled=true;
+  $("sendButton").disabled=true;
+
+  $("recordingTimer").textContent="00:00";
+
+  recordingTimerInterval=setInterval(()=>{
+   recordingSeconds++;
+   $("recordingTimer").textContent=formatTime(recordingSeconds);
+
+   if(recordingSeconds>=MAX_RECORDING_SECONDS){
+    stopRecording();
+   }
+  },1000);
+
+  showStatus("RECORDING VOICE NOTE");
+
+ }catch(error){
+  showStatus("MICROPHONE ACCESS DENIED OR UNAVAILABLE");
+
+  if(audioStream){
+   audioStream.getTracks().forEach(track=>track.stop());
+   audioStream=null;
+  }
+ }
+}
+
+/* STOP RECORDING */
+
+function stopRecording(){
+ if(recordingTimerInterval){
+  clearInterval(recordingTimerInterval);
+  recordingTimerInterval=null;
+ }
+
+ if(mediaRecorder && mediaRecorder.state!=="inactive"){
+  mediaRecorder.stop();
+ }
+
+ $("recordingStatus").classList.remove("show");
+ $("messageInput").disabled=false;
+ $("sendButton").disabled=false;
+}
+
+/* DISCARD RECORDING */
+
+function discardRecording(){
+ if(recordingTimerInterval){
+  clearInterval(recordingTimerInterval);
+  recordingTimerInterval=null;
+ }
+
+ if(mediaRecorder && mediaRecorder.state!=="inactive"){
+  mediaRecorder.onstop=null;
+  mediaRecorder.stop();
+ }
+
+ if(audioStream){
+  audioStream.getTracks().forEach(track=>track.stop());
+  audioStream=null;
+ }
+
+ if(recordingUrl){
+  URL.revokeObjectURL(recordingUrl);
+  recordingUrl=null;
+ }
+
+ recordingBlob=null;
+ mediaRecorder=null;
+
+ $("previewAudio").removeAttribute("src");
+ $("voicePreview").classList.remove("show");
+ $("recordingStatus").classList.remove("show");
+
+ $("micButton").classList.remove("recording");
+ $("micButton").textContent="🎙";
+
+ $("messageInput").disabled=false;
+ $("sendButton").disabled=false;
+}
+
+/* UPLOAD AND SEND VOICE NOTE */
+
+async function uploadVoiceNote(){
+ if(!recordingBlob || !selectedMember)return;
+
+ $("sendVoice").disabled=true;
+ $("sendVoice").textContent="UPLOADING...";
+
+ const extension=recordingBlob.type.includes("mp4")?"m4a":"webm";
+ const fileName=crypto.randomUUID()+"."+extension;
+ const path=`${currentUser.id}/${selectedMember.id}/${fileName}`;
+
+ const {error:uploadError}=await supabaseClient.storage
+  .from(BUCKET)
+  .upload(path,recordingBlob,{
+   contentType:recordingBlob.type,
+   upsert:false
+  });
+
+ if(uploadError){
+  $("sendVoice").disabled=false;
+  $("sendVoice").textContent="SEND VOICE";
+  showStatus("VOICE UPLOAD FAILED");
+  return;
+ }
+
+ const {error:messageError}=await supabaseClient
+  .from("messages")
+  .insert({
+   sender_id:currentUser.id,
+   recipient_id:selectedMember.id,
+   content:"[Voice note]",
+   message_type:"voice",
+   media_path:path,
+   duration_seconds:recordingSeconds
+  });
+
+ if(messageError){
+  await supabaseClient.storage.from(BUCKET).remove([path]);
+  $("sendVoice").disabled=false;
+  $("sendVoice").textContent="SEND VOICE";
+  showStatus("VOICE NOTE COULD NOT BE SENT");
+  return;
+ }
+
+ discardRecording();
+
+ $("sendVoice").disabled=false;
+ $("sendVoice").textContent="SEND VOICE";
+
+ showStatus("VOICE NOTE SENT");
+ await loadMessages();
+}
+
+/* MICROPHONE BUTTON */
+
+$("micButton").addEventListener("click",()=>{
+ if(mediaRecorder && mediaRecorder.state==="recording"){
+  stopRecording();
+ }else{
+  startRecording();
+ }
+});
+
+$("discardVoice").addEventListener("click",()=>{
+ discardRecording();
+ showStatus("VOICE NOTE DISCARDED");
+});
+
+$("sendVoice").addEventListener("click",uploadVoiceNote);
+
+/* REFRESH */
+
+$("refreshButton").addEventListener("click",loadMessages);
+
+/* REAL-TIME UPDATES */
+
+function stopRealtime(){
+ if(realtimeChannel){
+  supabaseClient.removeChannel(realtimeChannel);
+  realtimeChannel=null;
+ }
+}
+
+function subscribeToMessages(){
+ stopRealtime();
+
+ if(!selectedMember)return;
+
+ const otherId=selectedMember.id;
+
+ realtimeChannel=supabaseClient
+  .channel("ocs-chat-"+currentUser.id+"-"+otherId)
+  .on("postgres_changes",{
+   event:"INSERT",
+   schema:"public",
+   table:"messages"
+  },payload=>{
+   const msg=payload.new;
+
+   const belongsToChat=
+    (msg.sender_id===currentUser.id && msg.recipient_id===otherId) ||
+    (msg.sender_id===otherId && msg.recipient_id===currentUser.id);
+
+   if(belongsToChat)loadMessages();
+  })
+  .subscribe();
+}
+
+/* CLEANUP */
+
+window.addEventListener("beforeunload",()=>{
+ stopRealtime();
+
+ if(audioStream){
+  audioStream.getTracks().forEach(track=>track.stop());
+ }
+
+ if(recordingTimerInterval){
+  clearInterval(recordingTimerInterval);
+ }
+});
+
+/* START */
 
 checkLogin();
-</script>
-
+     </script>
 </body>
 </html>
