@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCS NETWORK | Members</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    background:#080808;
+    color:#eee;
+    font-family:Arial,sans-serif;
+    min-height:100vh;
+}
+
+header{
+    background:#111;
+    border-bottom:1px solid #292929;
+    padding:16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.logo{
+    font-size:18px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+.logo span{color:#888}
+
+button{
+    background:#1b1b1b;
+    border:1px solid #383838;
+    color:white;
+    padding:10px 13px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button:active{background:#333}
+
+.container{
+    max-width:1050px;
+    margin:auto;
+    padding:22px 15px;
+}
+
+.heading{
+    margin-bottom:22px;
+}
+
+.heading h1{
+    font-size:25px;
+    margin-bottom:8px;
+}
+
+.heading p{
+    color:#888;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-bottom:22px;
+}
+
+.stat{
+    background:#111;
+    border:1px solid #292929;
+    border-radius:9px;
+    padding:17px;
+}
+
+.stat small{
+    display:block;
+    color:#888;
+    font-size:11px;
+    margin-bottom:9px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+
+.stat strong{
+    font-size:25px;
+}
+
+.toolbar{
+    display:flex;
+    gap:9px;
+    margin-bottom:16px;
+}
+
+input{
+    flex:1;
+    min-width:0;
+    background:#111;
+    border:1px solid #333;
+    border-radius:7px;
+    color:white;
+    padding:13px;
+    outline:none;
+}
+
+input:focus{border-color:#888}
+
+.section-title{
+    font-size:13px;
+    color:#999;
+    letter-spacing:1px;
+    margin-bottom:12px;
+}
+
+.member-list{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+
+.member{
+    background:#111;
+    border:1px solid #292929;
+    border-radius:9px;
+    padding:16px;
+    min-width:0;
+}
+
+.member-top{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
+}
+
+.avatar{
+    width:43px;
+    height:43px;
+    border-radius:50%;
+    background:#242424;
+    border:1px solid #444;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    font-size:17px;
+    flex-shrink:0;
+}
+
+.member-info{
+    min-width:0;
+}
+
+.member-info h3{
+    font-size:14px;
+    overflow-wrap:anywhere;
+    margin-bottom:5px;
+}
+
+.username{
+    color:#888;
+    font-size:11px;
+    overflow-wrap:anywhere;
+}
+
+.role{
+    display:inline-block;
+    border:1px solid #444;
+    border-radius:20px;
+    padding:6px 10px;
+    font-size:10px;
+    color:#ccc;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+}
+
+.role.super_admin,
+.role.founder{
+    border-color:#aaa;
+    color:white;
+}
+
+.role.developer{
+    border-color:#666;
+    color:#ddd;
+}
+
+.member-date{
+    color:#777;
+    font-size:11px;
+    margin-top:12px;
+}
+
+#message{
+    color:#888;
+    text-align:center;
+    padding:35px 10px;
+    font-size:13px;
+    line-height:1.7;
+    grid-column:1/-1;
+}
+
+.footer{
+    text-align:center;
+    color:#666;
+    font-size:10px;
+    padding:30px 10px;
+}
+
+@media(max-width:600px){
+    .member-list{grid-template-columns:1fr}
+    .heading h1{font-size:22px}
+    header{padding:13px}
+    .logo{font-size:15px}
+    .container{padding:20px 12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">OCS <span>NETWORK</span></div>
+    <div style="display:flex;gap:7px">
+        <button onclick="goDashboard()">DASHBOARD</button>
+        <button onclick="loadMembers()">↻</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="heading">
+        <h1>Members Directory</h1>
+        <p>
+            Discover the developers and members building
+            the OCS NETWORK.
+        </p>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <small>Total Members</small>
+            <strong id="totalMembers">0</strong>
+        </div>
+
+        <div class="stat">
+            <small>Founders</small>
+            <strong id="totalFounders">0</strong>
+        </div>
+    </section>
+
+    <section class="toolbar">
+        <input
+            type="search"
+            id="searchInput"
+            placeholder="Search members..."
+            oninput="renderMembers()"
+        >
+    </section>
+
+    <div class="section-title">NETWORK MEMBERS</div>
+
+    <section class="member-list" id="memberList">
+        <div id="message">Loading members...</div>
+    </section>
+
+</main>
+
+<div class="footer">
+    OCS NETWORK · THREE FOUNDERS. ONE NETWORK.
+</div>
+
+<script>
+const SUPABASE_URL =
+"https://bbrunqaiqyerepdevnph.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_FvDOy1Tx9Fs1N-oAW1Dkfw_W5KhriFm";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let members = [];
+
+function goDashboard(){
+    location.href = "dashboard.html";
+}
+
+function showMessage(message){
+    document.getElementById("memberList").innerHTML =
+        '<div id="message"></div>';
+
+    document.getElementById("message").textContent = message;
+}
+
+function formatRole(role){
+    const names = {
+        super_admin:"Super Admin",
+        founder:"Founder",
+        administrator:"Administrator",
+        developer:"Developer",
+        member:"Member"
+    };
+
+    return names[role] || role || "Member";
+}
+
+function initials(name){
+    return (name || "M").trim().charAt(0).toUpperCase();
+}
+
+function formatDate(date){
+    if(!date) return "Membership date unavailable";
+
+    const parsed = new Date(date);
+
+    if(isNaN(parsed.getTime())) return "Membership date unavailable";
+
+    return "Joined " + parsed.toLocaleDateString();
+}
+
+async function loadMembers(){
+    showMessage("Loading network members...");
+
+    try{
+        const {data:sessionData,error:sessionError} =
+            await supabaseClient.auth.getSession();
+
+        if(sessionError) throw sessionError;
+
+        if(!sessionData.session){
+            location.href = "index.html";
+            return;
+        }
+
+        const {data,error} = await supabaseClient
+            .from("profiles")
+            .select("id,username,display_name,role,created_at")
+            .order("created_at",{ascending:true});
+
+        if(error) throw error;
+
+        members = data || [];
+
+        document.getElementById("totalMembers").textContent =
+            members.length;
+
+        document.getElementById("totalFounders").textContent =
+            members.filter(member =>
+                ["super_admin","founder"].includes(member.role)
+            ).length;
+
+        renderMembers();
+
+    }catch(error){
+        console.error(error);
+
+        showMessage(
+            "Unable to load members. " + error.message
+        );
+    }
+}
+
+function renderMembers(){
+    const list = document.getElementById("memberList");
+
+    const query = document
+        .getElementById("searchInput")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const filtered = members.filter(member => {
+        const name = (member.display_name || "").toLowerCase();
+        const username = (member.username || "").toLowerCase();
+        const role = formatRole(member.role).toLowerCase();
+
+        return name.includes(query) ||
+               username.includes(query) ||
+               role.includes(query);
+    });
+
+    list.innerHTML = "";
+
+    if(!filtered.length){
+        showMessage("No matching members found.");
+        return;
+    }
+
+    filtered.forEach(member => {
+        const card = document.createElement("article");
+        card.className = "member";
+
+        const top = document.createElement("div");
+        top.className = "member-top";
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = initials(member.display_name || member.username);
+
+        const info = document.createElement("div");
+        info.className = "member-info";
+
+        const name = document.createElement("h3");
+        name.textContent = member.display_name || "OCS Member";
+
+        const username = document.createElement("div");
+        username.className = "username";
+        username.textContent = "@" + (member.username || "unknown");
+
+        info.appendChild(name);
+        info.appendChild(username);
+
+        top.appendChild(avatar);
+        top.appendChild(info);
+
+        const role = document.createElement("span");
+        role.className = "role " + (member.role || "member");
+        role.textContent = formatRole(member.role);
+
+        const date = document.createElement("div");
+        date.className = "member-date";
+        date.textContent = formatDate(member.created_at);
+
+        card.appendChild(top);
+        card.appendChild(role);
+        card.appendChild(date);
+
+        list.appendChild(card);
+    });
+}
+
+loadMembers();
+</script>
+
+</body>
+</html>
